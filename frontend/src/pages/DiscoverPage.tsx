@@ -8,11 +8,13 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Clock3,
   Compass,
   GraduationCap,
   Hash,
   Layers,
   Loader2,
+  MailCheck,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -82,6 +84,13 @@ interface DiscoverStudent {
   offeredSkills: DiscoverSkill[];
   wantedSkills: DiscoverSkill[];
   match: MatchResult;
+  /** Open or accepted request between you and this student, if any. */
+  exchange?: {
+    id: string;
+    status: string;
+    direction: 'sent' | 'received';
+    createdAt: string;
+  } | null;
 }
 
 interface DiscoverResponse {
@@ -94,6 +103,13 @@ interface DiscoverResponse {
     totalFound: number;
     mutualMatches: number;
     highMatches: number;
+  };
+  /** Learning goals still open, and goals already covered by an accepted exchange. */
+  focus?: {
+    openSkills: Array<{ skillId: string; name: string; priority?: string }>;
+    coveredSkills: Array<{ skillId: string; name: string }>;
+    matchedPartners: number;
+    offeredSkillCount: number;
   };
   students: DiscoverStudent[];
 }
@@ -234,10 +250,11 @@ const FiltersPanel: React.FC<FilterProps> = ({
 
 /* ---------- Page ---------- */
 export const DiscoverPage: React.FC = () => {
-  const { token } = useAuth();
+  const { token, user, updateCurrentUser } = useAuth();
 
   const [students, setStudents] = useState<DiscoverStudent[]>([]);
   const [stats, setStats] = useState<DiscoverResponse['stats'] | null>(null);
+  const [focus, setFocus] = useState<DiscoverResponse['focus'] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -259,7 +276,7 @@ export const DiscoverPage: React.FC = () => {
   const [modalStudent, setModalStudent] = useState<DiscoverStudent | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
   const [showRequestComposer, setShowRequestComposer] = useState(false);
-  const [mySkills, setMySkills] = useState<{ offeredSkills: DiscoverSkill[]; wantedSkills: DiscoverSkill[] } | null>(null);
+  const [mySkills, setMySkills] = useState<{ offeredSkills: DiscoverSkill[]; wantedSkills: DiscoverSkill[]; credits: number } | null>(null);
   const [requestOfferedId, setRequestOfferedId] = useState('');
   const [requestWantedId, setRequestWantedId] = useState('');
   const [requestMessage, setRequestMessage] = useState('');
@@ -306,6 +323,7 @@ export const DiscoverPage: React.FC = () => {
       const data: DiscoverResponse = await response.json();
       setStudents(data.students);
       setStats(data.stats);
+      setFocus(data.focus ?? null);
       setTotalPages(data.totalPages);
       setTotalCount(data.total);
     } catch (err) {
@@ -364,9 +382,12 @@ export const DiscoverPage: React.FC = () => {
       const response = await fetch('/api/profile/me', { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load your skills');
-      const profile = data.profile as { offeredSkills: DiscoverSkill[]; wantedSkills: DiscoverSkill[] };
+      const profile = data.profile as { offeredSkills: DiscoverSkill[]; wantedSkills: DiscoverSkill[]; credits: number };
       setMySkills(profile);
-      setRequestOfferedId(profile.offeredSkills[0]?.id || '');
+      const reciprocalOffer = profile.offeredSkills.find((offered) =>
+        modalStudent.wantedSkills.some((wanted) => wanted.skillId === offered.skillId)
+      );
+      setRequestOfferedId(reciprocalOffer?.id || '');
       const matchingWant = profile.wantedSkills.find((wanted) =>
         modalStudent.offeredSkills.some((offered) => offered.skillId === wanted.skillId)
       );
@@ -384,6 +405,11 @@ export const DiscoverPage: React.FC = () => {
       modalStudent?.offeredSkills.some((offered) => offered.skillId === wanted.skillId)
     ) || [];
 
+  const requestCreditCost =
+    mySkills && modalStudent && mySkills.offeredSkills.some((offered) =>
+      modalStudent.wantedSkills.some((wanted) => wanted.skillId === offered.skillId)
+    ) ? 0 : 1;
+
   const sendExchangeRequest = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!modalStudent) return;
@@ -395,13 +421,16 @@ export const DiscoverPage: React.FC = () => {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           receiverId: modalStudent.id,
-          offeredSkillId: requestOfferedId,
+          offeredSkillId: requestCreditCost === 0 ? requestOfferedId : null,
           wantedSkillId: requestWantedId,
           message: requestMessage,
         }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not send exchange request');
+      const nextCredits = Math.max(0, (mySkills?.credits ?? user?.credits ?? 0) - Number(data.request?.creditAmount || 0));
+      updateCurrentUser({ credits: nextCredits });
+      setMySkills((current) => current ? { ...current, credits: nextCredits } : current);
       setRequestSent(true);
     } catch (err) {
       setRequestError(err instanceof Error ? err.message : 'Could not send exchange request');
@@ -461,23 +490,45 @@ export const DiscoverPage: React.FC = () => {
       </header>
 
       {stats && (
-        <div className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card">
-          <div className="p-4 sm:p-5">
+        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:rounded-xl sm:border sm:border-border sm:bg-card">
+          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
             <p className="text-caption-sm text-muted-foreground">Peers found</p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{stats.totalFound}</p>
+            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.totalFound}</p>
           </div>
-          <div className="p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
             <p className="text-caption-sm text-muted-foreground">Mutual matches</p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{stats.mutualMatches}</p>
+            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.mutualMatches}</p>
           </div>
-          <div className="p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
             <p className="text-caption-sm text-muted-foreground">High match</p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{stats.highMatches}</p>
+            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.highMatches}</p>
           </div>
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[16rem_minmax(0,1fr)] xl:items-start">
+      {focus && focus.coveredSkills.length > 0 && (
+        <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3 text-caption sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <p className="text-muted-foreground">
+            {focus.openSkills.length === 0 ? (
+              'Every skill on your list now has a partner.'
+            ) : (
+              <>
+                Still looking for{' '}
+                <span className="font-medium text-foreground">
+                  {focus.openSkills.map((skill) => skill.name).join(', ')}
+                </span>
+              </>
+            )}
+          </p>
+          <p className="shrink-0 text-caption-sm text-muted-foreground">
+            {focus.coveredSkills.length} of {focus.coveredSkills.length + focus.openSkills.length} skills matched
+            {focus.matchedPartners > 0 &&
+              ` · ${focus.matchedPartners} matched ${focus.matchedPartners === 1 ? 'peer' : 'peers'} hidden`}
+          </p>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[17rem_minmax(0,1fr)] xl:items-start">
         {/* Desktop filter rail */}
         <aside className="hidden xl:block">
           <div className="sticky top-6 rounded-xl border border-border bg-card p-4">
@@ -540,9 +591,9 @@ export const DiscoverPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Mobile filter panel */}
+          {/* Mobile filter panel — sits directly on the page, no nested box. */}
           {showFilters && (
-            <div className="rounded-xl border border-border bg-card p-4 xl:hidden">
+            <div className="border-y border-border py-4 sm:rounded-xl sm:border sm:bg-card sm:p-4 xl:hidden">
               <FiltersPanel {...filterProps} />
             </div>
           )}
@@ -551,7 +602,7 @@ export const DiscoverPage: React.FC = () => {
           {loading ? (
             <DirectorySkeleton />
           ) : error ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-20 text-center">
+            <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
               <AlertCircle className="h-6 w-6 text-muted-foreground" />
               <p className="mt-3 text-body-sm font-medium text-foreground">Could not load the directory</p>
               <p className="mt-1 text-caption text-muted-foreground">{error}</p>
@@ -561,18 +612,51 @@ export const DiscoverPage: React.FC = () => {
               </Button>
             </div>
           ) : students.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-20 text-center">
-              <Compass className="h-6 w-6 text-muted-foreground" />
-              <p className="mt-3 text-body-sm font-medium text-foreground">No peers match these filters</p>
-              <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
-                Try widening your search, or check back once more students have listed their skills.
-              </p>
-              {hasActiveFilters && (
-                <Button variant="outline" size="sm" onClick={clearAllFilters} className="mt-4">
-                  Clear filters
-                </Button>
-              )}
-            </div>
+            focus && focus.openSkills.length === 0 ? (
+              <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
+                <CheckCircle2 className="h-6 w-6 text-success" />
+                <p className="mt-3 text-body-sm font-medium text-foreground">Every skill on your list has a partner</p>
+                <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
+                  Nothing left to match on. Add a new skill you want to learn, or pick up where you left off with your
+                  current exchanges.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Button size="sm" asChild>
+                    <Link to="/profile">Add a learning goal</Link>
+                  </Button>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link to="/exchanges">View exchanges</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
+                <Compass className="h-6 w-6 text-muted-foreground" />
+                <p className="mt-3 text-body-sm font-medium text-foreground">
+                  {hasActiveFilters ? 'No peers match these filters' : 'No one available for what you still need'}
+                </p>
+                <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
+                  {hasActiveFilters
+                    ? 'Try widening your search, or check back once more students have listed their skills.'
+                    : focus && focus.offeredSkillCount === 0
+                      ? 'Exchanges are two-way: add at least one skill you can teach, then peers have a reason to swap with you.'
+                      : focus && focus.openSkills.length > 0
+                        ? `Nobody on campus lists ${focus.openSkills.map((skill) => skill.name).join(', ')} as something they can teach yet. Add another learning goal, or check back as more students join.`
+                        : 'Check back once more students have listed their skills.'}
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {hasActiveFilters ? (
+                    <Button variant="outline" size="sm" onClick={clearAllFilters}>
+                      Clear filters
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to="/profile">Update your skills</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 text-caption text-muted-foreground">
@@ -585,16 +669,16 @@ export const DiscoverPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="divide-y divide-border md:grid md:grid-cols-2 md:gap-4 md:divide-y-0">
                 {students.map((student) => (
                   <button
                     key={student.id}
                     type="button"
                     onClick={() => void openProfile(student)}
                     className={cn(
-                      'group flex h-full flex-col rounded-xl border bg-card p-4 text-left outline-none transition-colors duration-normal sm:p-5',
-                      'hover:border-foreground/25 hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                      student.match.isMutual ? 'border-success/30' : 'border-border'
+                      'group flex h-full w-full flex-col py-5 text-left outline-none transition-colors duration-normal md:rounded-xl md:border md:bg-card md:p-5',
+                      'md:hover:border-foreground/25 md:hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                      student.match.isMutual ? 'md:border-success/30' : 'md:border-border'
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -603,12 +687,12 @@ export const DiscoverPage: React.FC = () => {
                           {student.name.charAt(0).toUpperCase()}
                         </span>
                         <div className="min-w-0">
-                          <h2 className="truncate text-caption font-semibold text-foreground transition-colors group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+                          <h2 className="break-words text-caption font-semibold leading-snug text-foreground transition-colors group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                             {student.name}
                           </h2>
-                          <p className="mt-0.5 flex items-center gap-1 truncate text-caption-sm text-muted-foreground">
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-caption-sm text-muted-foreground">
                             <GraduationCap className="h-3 w-3 shrink-0" />
-                            <span className="truncate">{student.department}</span>
+                            <span className="break-words">{student.department}</span>
                             <span className="text-border">·</span>
                             <span className="shrink-0">Sem {student.semester}</span>
                           </p>
@@ -621,15 +705,23 @@ export const DiscoverPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {student.match.isMutual && (
+                    {student.match.isMutual ? (
                       <Badge variant="success" className="mt-3 w-fit font-normal">
                         <ArrowLeftRight className="h-3 w-3" />
                         Mutual exchange available
                       </Badge>
+                    ) : student.match.theyCanTeachYou.length > 0 ? (
+                      <Badge variant="outline" className="mt-3 w-fit font-normal text-muted-foreground">
+                        One-way · they teach you
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="mt-3 w-fit font-normal text-muted-foreground">
+                        One-way · they need your skill
+                      </Badge>
                     )}
 
                     {student.bio && (
-                      <p className="mt-3 line-clamp-2 text-caption leading-relaxed text-muted-foreground">{student.bio}</p>
+                      <p className="mt-3 line-clamp-4 text-caption leading-relaxed text-muted-foreground">{student.bio}</p>
                     )}
 
                     <div className="mt-3 space-y-2 border-t border-border pt-3 text-caption">
@@ -664,20 +756,20 @@ export const DiscoverPage: React.FC = () => {
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      {student.offeredSkills.slice(0, 4).map((skill) => (
+                      {student.offeredSkills.slice(0, 6).map((skill) => (
                         <Badge key={skill.id} variant="outline" className="font-normal text-muted-foreground">
                           {skill.skill.name}
                         </Badge>
                       ))}
-                      {student.offeredSkills.length > 4 && (
+                      {student.offeredSkills.length > 6 && (
                         <Badge variant="muted" className="font-normal">
-                          +{student.offeredSkills.length - 4}
+                          +{student.offeredSkills.length - 6}
                         </Badge>
                       )}
                     </div>
 
                     <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3 text-caption-sm">
-                      <span className="truncate font-mono text-muted-foreground">{student.rollNumber}</span>
+                      <span className="min-w-0 break-all font-mono text-muted-foreground">{student.rollNumber}</span>
                       <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
                         View profile
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -729,7 +821,11 @@ export const DiscoverPage: React.FC = () => {
                   <span className={cn('hidden shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-center sm:flex', matchTone(modalStudent.match.score))}>
                     <span className="text-lg font-semibold leading-none">{modalStudent.match.score}%</span>
                     <span className="mt-1 text-[0.6rem] uppercase tracking-[0.08em] opacity-70">
-                      {modalStudent.match.isMutual ? 'mutual' : 'match'}
+                      {modalStudent.match.isMutual
+                        ? 'mutual'
+                        : modalStudent.match.theyCanTeachYou.length > 0 || modalStudent.match.youCanTeachThem.length > 0
+                          ? 'one-way'
+                          : 'match'}
                     </span>
                   </span>
                 </div>
@@ -753,14 +849,66 @@ export const DiscoverPage: React.FC = () => {
                       .
                     </span>
                   </div>
+                ) : modalStudent.exchange ? (
+                  <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3.5 text-caption">
+                    {modalStudent.exchange.status === 'ACCEPTED' ? (
+                      <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    ) : (
+                      <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                    )}
+                    <span className="leading-relaxed text-muted-foreground">
+                      {modalStudent.exchange.status === 'ACCEPTED' ? (
+                        <>
+                          You are already in an exchange with {modalStudent.name}. Contact details are unlocked in{' '}
+                          <Link to="/exchanges" className="font-medium text-foreground underline underline-offset-2">
+                            Exchange requests
+                          </Link>
+                          .
+                        </>
+                      ) : modalStudent.exchange.direction === 'sent' ? (
+                        <>
+                          You already have a pending request with {modalStudent.name}. Only one request can be open per
+                          student at a time — track this one in{' '}
+                          <Link to="/exchanges" className="font-medium text-foreground underline underline-offset-2">
+                            Exchange requests
+                          </Link>
+                          .
+                        </>
+                      ) : (
+                        <>
+                          {modalStudent.name} has already sent you a request. Answer it from{' '}
+                          <Link to="/exchanges" className="font-medium text-foreground underline underline-offset-2">
+                            Exchange requests
+                          </Link>
+                          .
+                        </>
+                      )}
+                    </span>
+                  </div>
                 ) : showRequestComposer ? (
                   <form onSubmit={sendExchangeRequest} className="space-y-4 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
                     <div>
-                      <h3 className="text-heading-sm font-semibold text-foreground">Propose an exchange</h3>
+                      <h3 className="text-heading-sm font-semibold text-foreground">
+                        {requestCreditCost === 0 ? 'Propose a mutual skill swap' : 'Request a one-way lesson'}
+                      </h3>
                       <p className="mt-1 text-caption leading-relaxed text-muted-foreground">
-                        Choose what you can teach and one of your learning goals that {modalStudent.name} offers.
+                        {requestCreditCost === 0
+                          ? `Choose a skill ${modalStudent.name} wants from you, and one of your learning goals they teach.`
+                          : `Choose a lesson ${modalStudent.name} offers. You do not need to offer a skill they do not want.`}
                       </p>
                     </div>
+
+                    {requestCreditCost > 0 && (
+                      <p className="rounded-lg border border-border bg-background px-3 py-2 text-caption-sm leading-relaxed text-muted-foreground">
+                        This student does not want any of your offered skills, so none will be listed as a return. If accepted, they teach the selected lesson and earn 1 Swap Credit.
+                      </p>
+                    )}
+
+                    <p className="rounded-lg border border-border bg-background px-3 py-2 text-caption-sm leading-relaxed text-muted-foreground">
+                      {requestCreditCost === 0
+                        ? `Mutual swap — no credits needed. Balance: ${mySkills?.credits ?? user?.credits ?? 0} Swap Credits.`
+                        : `One-way lesson — 1 Swap Credit will be reserved when you send this request and returned if it is declined or canceled. Balance: ${mySkills?.credits ?? user?.credits ?? 0}.`}
+                    </p>
 
                     {requestError && (
                       <Alert variant="destructive">
@@ -768,22 +916,26 @@ export const DiscoverPage: React.FC = () => {
                       </Alert>
                     )}
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label className="text-caption-sm text-muted-foreground">You can teach</Label>
-                        <Select value={requestOfferedId} onValueChange={setRequestOfferedId}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choose an offered skill" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {mySkills?.offeredSkills.map((skill) => (
-                              <SelectItem key={skill.id} value={skill.id}>
-                                {skill.skill.name} · {skill.proficiency}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                    <div className={cn('grid gap-3', requestCreditCost === 0 && 'sm:grid-cols-2')}>
+                      {requestCreditCost === 0 && (
+                        <div className="space-y-2">
+                          <Label className="text-caption-sm text-muted-foreground">Skill you’ll teach in return</Label>
+                          <Select value={requestOfferedId} onValueChange={setRequestOfferedId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a skill they want" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {mySkills?.offeredSkills
+                                .filter((offered) => modalStudent.wantedSkills.some((wanted) => wanted.skillId === offered.skillId))
+                                .map((skill) => (
+                                  <SelectItem key={skill.id} value={skill.id}>
+                                    {skill.skill.name} · {skill.proficiency}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <Label className="text-caption-sm text-muted-foreground">You want to learn</Label>
@@ -802,9 +954,9 @@ export const DiscoverPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {(!mySkills?.offeredSkills.length || !requestableWantedSkills.length) && (
+                    {!requestableWantedSkills.length && (
                       <p className="text-caption leading-relaxed text-warning">
-                        Add an offered skill and a wanted skill that this student teaches to your profile first.
+                        Add a learning goal that this student teaches to your profile first.
                       </p>
                     )}
 
@@ -823,7 +975,15 @@ export const DiscoverPage: React.FC = () => {
                       <Button type="button" variant="ghost" onClick={() => setShowRequestComposer(false)}>
                         Back
                       </Button>
-                      <Button type="submit" disabled={requestLoading || !requestOfferedId || !requestWantedId}>
+                      <Button
+                        type="submit"
+                        disabled={
+                          requestLoading ||
+                          (requestCreditCost === 0 && !requestOfferedId) ||
+                          !requestWantedId ||
+                          (requestCreditCost > 0 && (mySkills?.credits ?? user?.credits ?? 0) < requestCreditCost)
+                        }
+                      >
                         {requestLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowLeftRight className="h-3.5 w-3.5" />}
                         Send request
                       </Button>
@@ -943,8 +1103,8 @@ export const DiscoverPage: React.FC = () => {
                         <p className="text-caption text-muted-foreground">No offered skills listed.</p>
                       ) : (
                         modalStudent.offeredSkills.map((skill) => (
-                          <div key={skill.id} className="flex items-center justify-between gap-2">
-                            <span className="truncate text-caption text-foreground">{skill.skill.name}</span>
+                          <div key={skill.id} className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 break-words text-caption text-foreground">{skill.skill.name}</span>
                             <Badge variant="outline" className={cn('shrink-0 font-normal', proficiencyBadge(skill.proficiency))}>
                               {skill.proficiency}
                             </Badge>
@@ -961,8 +1121,8 @@ export const DiscoverPage: React.FC = () => {
                         <p className="text-caption text-muted-foreground">No wanted skills listed.</p>
                       ) : (
                         modalStudent.wantedSkills.map((skill) => (
-                          <div key={skill.id} className="flex items-center justify-between gap-2">
-                            <span className="truncate text-caption text-foreground">{skill.skill.name}</span>
+                          <div key={skill.id} className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 break-words text-caption text-foreground">{skill.skill.name}</span>
                             <Badge variant="outline" className={cn('shrink-0 font-normal', priorityBadge(skill.priority))}>
                               {skill.priority}
                             </Badge>

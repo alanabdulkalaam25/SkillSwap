@@ -55,6 +55,7 @@ export const profileRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
         rollNumber: true,
         bio: true,
         role: true,
+        credits: true,
         createdAt: true,
         updatedAt: true,
         offeredSkills: {
@@ -238,6 +239,23 @@ export const profileRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       });
     }
 
+    // ExchangeRequest cascades on skill deletion, so removing a skill that is
+    // part of an accepted exchange would silently erase that partnership for
+    // both students. Refuse instead of destroying history.
+    const acceptedExchange = await prisma.exchangeRequest.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ offeredSkillId: id }, { wantedSkillId: id }],
+      },
+      select: { id: true },
+    });
+    if (acceptedExchange) {
+      return reply.status(409).send({
+        success: false,
+        error: 'This skill is part of an accepted exchange and cannot be removed.',
+      });
+    }
+
     await prisma.offeredSkill.delete({
       where: { id },
     });
@@ -343,6 +361,21 @@ export const profileRoutes: FastifyPluginAsync = async (fastify: FastifyInstance
       return reply.status(403).send({
         success: false,
         error: 'You do not have permission to delete this skill',
+      });
+    }
+
+    // See the offered-skill handler: never cascade away an accepted exchange.
+    const acceptedExchange = await prisma.exchangeRequest.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ offeredSkillId: id }, { wantedSkillId: id }],
+      },
+      select: { id: true },
+    });
+    if (acceptedExchange) {
+      return reply.status(409).send({
+        success: false,
+        error: 'This skill is part of an accepted exchange and cannot be removed.',
       });
     }
 

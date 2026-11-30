@@ -100,7 +100,7 @@ export const discoverQuerySchema = z.object({
 
 export const createExchangeSchema = z.object({
   receiverId: z.string().uuid('A valid receiver is required'),
-  offeredSkillId: z.string().uuid('A valid offered skill is required'),
+  offeredSkillId: z.string().uuid('A valid offered skill is required').nullable().optional(),
   wantedSkillId: z.string().uuid('A valid wanted skill is required'),
   message: z.string().trim().max(1000, 'Message cannot exceed 1000 characters').optional().default(''),
 });

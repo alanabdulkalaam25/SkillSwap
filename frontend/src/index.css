@@ -175,7 +175,7 @@
 
   /* Authenticated content area. The app shell adds the sidebar offset. */
   .app-main {
-    @apply mx-auto w-full max-w-[1240px] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10;
+    @apply mx-auto w-full max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10 xl:px-14;
   }
 
   .page-header {

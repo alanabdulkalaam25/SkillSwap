@@ -41,12 +41,14 @@ export const App: React.FC = () => {
 
             {/* Authenticated workspace. */}
             <Route element={<ProtectedRoute />}>
+              {/* The administrator console has its own chrome, separate from the student workspace. */}
+              <Route path="/admin" element={<AdminRoute />} />
+
               <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/discover" element={<DiscoverPage />} />
                 <Route path="/exchanges" element={<ExchangesPage />} />
-                <Route path="/admin" element={<AdminRoute />} />
               </Route>
             </Route>
 

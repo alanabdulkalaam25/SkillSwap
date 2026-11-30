@@ -64,6 +64,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) =
         rollNumber: true,
         bio: true,
         role: true,
+        credits: true,
         createdAt: true,
       },
     });
@@ -147,6 +148,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) =
         rollNumber: user.rollNumber,
         bio: user.bio,
         role: user.role,
+        credits: user.credits,
         createdAt: user.createdAt,
       },
     });
@@ -170,6 +172,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) =
           rollNumber: true,
           bio: true,
           role: true,
+          credits: true,
           createdAt: true,
         },
       });

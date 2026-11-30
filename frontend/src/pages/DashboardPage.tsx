@@ -30,7 +30,7 @@ interface ExchangeSummary {
   createdAt: string;
   sender: { name: string; department: string };
   receiver: { name: string; department: string };
-  offeredSkill: { skill: { name: string } };
+  offeredSkill: { skill: { name: string } } | null;
   wantedSkill: { skill: { name: string } };
 }
 
@@ -178,21 +178,24 @@ export const DashboardPage: React.FC = () => {
         </Badge>
       </header>
 
-      {/* Stats */}
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Your activity at a glance">
+      {/* Stats — flat rows on phones, cards from tablet up. */}
+      <section
+        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent xl:grid-cols-4"
+        aria-label="Your activity at a glance"
+      >
         {tiles.map(({ label, value, icon: Icon, hint }) => (
-          <Card key={label}>
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-caption font-medium text-muted-foreground">{label}</p>
-                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-              </div>
-              <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+          <div key={label} className="px-4 py-3.5 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card">
+            <div className="flex items-baseline justify-between gap-3 sm:block">
+              <p className="text-caption font-medium text-muted-foreground sm:flex sm:items-start sm:justify-between sm:gap-2">
+                <span>{label}</span>
+                <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
+              </p>
+              <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-3 sm:text-2xl">
                 {loading ? <span className="text-muted-foreground">—</span> : value}
               </p>
-              <p className="mt-0.5 text-caption-sm leading-snug text-muted-foreground">{hint}</p>
-            </CardContent>
-          </Card>
+            </div>
+            <p className="mt-0.5 text-caption-sm leading-snug text-muted-foreground">{hint}</p>
+          </div>
         ))}
       </section>
 
@@ -207,22 +210,27 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent">
               {actions.map(({ to, icon: Icon, title, copy }) => (
-                <Link key={to} to={to} className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-                  <Card className="h-full transition-colors duration-normal group-hover:border-foreground/25">
-                    <CardContent className="flex h-full flex-col p-4 sm:p-5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h3 className="mt-4 text-heading-sm font-semibold text-foreground">{title}</h3>
-                      <p className="mt-1.5 flex-1 text-caption leading-relaxed text-muted-foreground">{copy}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-caption font-medium text-foreground">
-                        Open
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </CardContent>
-                  </Card>
+                <Link
+                  key={to}
+                  to={to}
+                  className="group block outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <div className="flex h-full items-center gap-3 px-4 py-3.5 transition-colors group-hover:bg-muted/50 sm:block sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card sm:group-hover:border-foreground/25 sm:group-hover:bg-card">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1 sm:mt-4">
+                      <h3 className="text-caption font-semibold leading-snug text-foreground sm:text-heading-sm">{title}</h3>
+                      <p className="mt-0.5 text-caption-sm leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-caption">{copy}</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:hidden" />
+                    <span className="mt-4 hidden items-center gap-1.5 text-caption font-medium text-foreground sm:inline-flex">
+                      Open
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -278,14 +286,17 @@ export const DashboardPage: React.FC = () => {
                               {other.name.charAt(0).toUpperCase()}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-caption font-medium text-foreground">
-                                {other.name}
-                                <span className="ml-2 font-normal text-muted-foreground">
+                              <p className="text-caption font-medium text-foreground">
+                                <span className="break-words">{other.name}</span>
+                                <span className="ml-1.5 font-normal text-muted-foreground">
                                   {isIncoming ? 'sent you a request' : 'received your request'}
                                 </span>
                               </p>
-                              <p className="mt-0.5 truncate text-caption-sm text-muted-foreground">
-                                {request.offeredSkill.skill.name} <span className="px-1">↔</span> {request.wantedSkill.skill.name}
+                              <p className="mt-0.5 text-caption-sm text-muted-foreground">
+                                {request.offeredSkill
+                                  ? <>{request.offeredSkill.skill.name} <span className="px-1">↔</span></>
+                                  : <><span className="px-1">Lesson:</span></>}
+                                {request.wantedSkill.skill.name}
                               </p>
                             </div>
                             <Badge variant={statusVariant[request.status]} className="shrink-0">

@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
   ArrowRight,
+  BadgeCheck,
   Check,
   Clock3,
   Compass,
+  Coins,
   Loader2,
   Mail,
   RefreshCw,
@@ -16,7 +18,6 @@ import { useAuth } from '../context/AuthContext';
 import { RequestSkeleton } from '../components/LoadingSkeleton';
 import { Button } from '../components/ui/button';
 import { Badge, type BadgeProps } from '../components/ui/badge';
-import { Card, CardContent } from '../components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { cn } from '../lib/utils';
@@ -32,12 +33,19 @@ interface ExchangeRequest {
   receiverId: string;
   message: string;
   status: ExchangeStatus;
+  creditAmount: number;
   createdAt: string;
   contactEmail?: string;
   sender: { id: string; name: string; department: string; semester: number };
   receiver: { id: string; name: string; department: string; semester: number };
-  offeredSkill: { skill: { name: string; category: string }; proficiency: string; description?: string | null };
+  offeredSkill: { skill: { name: string; category: string }; proficiency: string; description?: string | null } | null;
   wantedSkill: { skill: { name: string; category: string }; priority: string; notes?: string | null };
+}
+
+interface CreditSummary {
+  credits: number;
+  earnedCredits: number;
+  lessonsTaught: number;
 }
 
 const statusConfig: Record<ExchangeStatus, { label: string; variant: BadgeVariant }> = {
@@ -63,106 +71,174 @@ const ExchangeCard: React.FC<{
   const isPending = request.status === 'PENDING';
 
   return (
-    <Card className="transition-colors duration-normal hover:border-foreground/20">
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-secondary-foreground">
-              {other.name.charAt(0).toUpperCase()}
-            </span>
+    <article className="flex h-full flex-col border-b border-border py-5 transition-colors duration-normal last:border-b-0 md:rounded-xl md:border md:border-border md:bg-card md:p-5 md:shadow-card md:hover:border-foreground/20">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-secondary-foreground">
+            {other.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <h2 className="break-words text-caption font-semibold leading-snug text-foreground">{other.name}</h2>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption-sm text-muted-foreground">
+              <span className="break-words">{other.department}</span>
+              <span className="text-border">·</span>
+              <span className="whitespace-nowrap">Semester {other.semester}</span>
+            </p>
+            <p className="mt-0.5 text-caption-sm text-muted-foreground">
+              {incoming ? 'sent you this request' : 'received your request'}
+            </p>
+          </div>
+        </div>
+        <Badge variant={config.variant} className="shrink-0 font-normal">
+          {config.label}
+        </Badge>
+      </div>
+
+      {request.creditAmount > 0 ? (
+        <div className="mt-4 rounded-xl border border-warning/25 bg-warning-muted/40 p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="truncate text-caption font-semibold text-foreground">{other.name}</h2>
-              <p className="mt-0.5 truncate text-caption-sm text-muted-foreground">
-                {other.department} · Semester {other.semester} · {incoming ? 'sent you a request' : 'recipient'}
+              <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
+                {incoming ? 'Lesson they’re requesting' : 'Lesson you requested'}
+              </p>
+              <p className="mt-1.5 break-words text-body-sm font-semibold text-foreground">
+                {request.wantedSkill.skill.name}
+              </p>
+              <p className="mt-0.5 text-caption-sm text-muted-foreground">
+                {request.wantedSkill.priority} priority · no skill offered in return
               </p>
             </div>
+            <Badge variant="warning" className="shrink-0">
+              <Coins className="h-3.5 w-3.5" />
+              {request.creditAmount} Swap Credit{request.creditAmount === 1 ? '' : 's'}
+            </Badge>
           </div>
-          <Badge variant={config.variant} className="shrink-0 font-normal">
-            {config.label}
-          </Badge>
         </div>
-
-        <div className="mt-4 grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5">
+      ) : (
+        <div className="mt-4 divide-y divide-border md:grid md:grid-cols-[1fr_auto_1fr] md:items-stretch md:gap-2 md:divide-y-0">
+          <div className="py-2 first:pt-0 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-3.5 md:py-3.5">
             <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
               {incoming ? 'They offer' : 'You offer'}
             </p>
-            <p className="mt-1.5 text-caption font-semibold text-foreground">{request.offeredSkill.skill.name}</p>
-            <p className="mt-0.5 text-caption-sm text-muted-foreground">{request.offeredSkill.proficiency} proficiency</p>
+            <p className="mt-1.5 break-words text-caption font-semibold text-foreground">
+              {request.offeredSkill?.skill.name ?? 'Skill no longer available'}
+            </p>
+            {request.offeredSkill && (
+              <p className="mt-0.5 text-caption-sm text-muted-foreground">{request.offeredSkill.proficiency} proficiency</p>
+            )}
           </div>
 
-          <div className="flex items-center justify-center text-muted-foreground">
+          <div className="hidden items-center justify-center text-muted-foreground md:flex">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-background">
               <ArrowLeftRight className="h-3.5 w-3.5" />
             </span>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5">
+          <div className="py-2 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-3.5 md:py-3.5">
             <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
               {incoming ? 'They want to learn' : 'You want to learn'}
             </p>
-            <p className="mt-1.5 text-caption font-semibold text-foreground">{request.wantedSkill.skill.name}</p>
+            <p className="mt-1.5 break-words text-caption font-semibold text-foreground">{request.wantedSkill.skill.name}</p>
             <p className="mt-0.5 text-caption-sm text-muted-foreground">{request.wantedSkill.priority} priority</p>
           </div>
         </div>
+      )}
 
-        {request.message && (
-          <p className="mt-3 rounded-lg border border-border bg-background p-3 text-caption leading-relaxed text-muted-foreground">
-            {request.message}
-          </p>
-        )}
+      {request.message && (
+        <p className="mt-3 rounded-md bg-muted/50 p-3 text-caption leading-relaxed text-muted-foreground md:rounded-lg md:border md:border-border md:bg-background">
+          {request.message}
+        </p>
+      )}
 
-        {request.status === 'ACCEPTED' && request.contactEmail && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-success/20 bg-success-muted p-3 text-caption text-success">
-            <Mail className="h-4 w-4 shrink-0" />
-            <span className="font-semibold">Contact unlocked</span>
-            <a className="underline underline-offset-2" href={`mailto:${request.contactEmail}`}>
-              {request.contactEmail}
-            </a>
+      {request.creditAmount > 0 && (
+        request.status === 'ACCEPTED' ? (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-success/20 bg-success-muted p-3.5 text-success sm:p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/70">
+                {incoming ? <BadgeCheck className="h-5 w-5" /> : <Coins className="h-5 w-5" />}
+              </span>
+              <div className="min-w-0">
+                <p className="text-caption font-semibold">{incoming ? 'Swap credit earned' : 'Swap credit used'}</p>
+                <p className="mt-0.5 text-caption-sm leading-relaxed opacity-80">
+                  {incoming ? 'Awarded for accepting this lesson request.' : 'Paid for the one-way lesson you requested.'}
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-lg font-semibold">{incoming ? '+' : '−'}{request.creditAmount}</span>
+          </div>
+        ) : (
+          <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3.5 py-3 text-caption-sm leading-relaxed text-muted-foreground">
+            <Coins className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {request.status === 'PENDING'
+                ? incoming
+                  ? `Accepting earns you ${request.creditAmount} Swap Credit${request.creditAmount === 1 ? '' : 's'}. It is refunded to the sender if you decline.`
+                  : `${request.creditAmount} Swap Credit${request.creditAmount === 1 ? '' : 's'} reserved; it is returned if declined or canceled.`
+                : `${request.creditAmount} Swap Credit${request.creditAmount === 1 ? '' : 's'} returned because the request did not go ahead.`}
+            </span>
+          </div>
+        )
+      )}
+
+      {request.status === 'CANCELED' && (
+        <p className="mt-3 text-caption-sm leading-relaxed text-muted-foreground">
+          {incoming
+            ? 'Closed — this student is no longer pursuing the exchange.'
+            : 'Closed — you withdrew this proposal, or another exchange involving you was accepted first.'}
+        </p>
+      )}
+
+      {request.status === 'ACCEPTED' && request.contactEmail && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-success-muted p-3 text-caption text-success md:border md:border-success/20">
+          <Mail className="h-4 w-4 shrink-0" />
+          <span className="font-semibold">Contact unlocked</span>
+          <a className="break-all underline underline-offset-2" href={`mailto:${request.contactEmail}`}>
+            {request.contactEmail}
+          </a>
+        </div>
+      )}
+
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 md:mt-4">
+        <span className="inline-flex items-center gap-1.5 text-caption-sm text-muted-foreground">
+          <Clock3 className="h-3.5 w-3.5" />
+          {formatDate(request.createdAt)}
+        </span>
+
+        {isPending && incoming && (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => onStatus(request.id, 'REJECTED')}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+              Decline
+            </Button>
+            <Button size="sm" disabled={busy} onClick={() => onStatus(request.id, 'ACCEPTED')}>
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+              Accept
+            </Button>
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-          <span className="inline-flex items-center gap-1.5 text-caption-sm text-muted-foreground">
-            <Clock3 className="h-3.5 w-3.5" />
-            {formatDate(request.createdAt)}
-          </span>
-
-          {isPending && incoming && (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => onStatus(request.id, 'REJECTED')}
-                className="text-muted-foreground hover:text-destructive"
-              >
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
-                Decline
-              </Button>
-              <Button size="sm" disabled={busy} onClick={() => onStatus(request.id, 'ACCEPTED')}>
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                Accept
-              </Button>
-            </div>
-          )}
-
-          {isPending && !incoming && request.senderId === userId && (
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => onStatus(request.id, 'CANCELED')}>
-              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Cancel request
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        {isPending && !incoming && request.senderId === userId && (
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => onStatus(request.id, 'CANCELED')}>
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Cancel request
+          </Button>
+        )}
+      </div>
+    </article>
   );
 };
 
 export const ExchangesPage: React.FC = () => {
-  const { token, user } = useAuth();
+  const { token, user, updateCurrentUser } = useAuth();
   const [tab, setTab] = useState<ExchangeTab>('incoming');
   const [requests, setRequests] = useState<ExchangeRequest[]>([]);
+  const [creditSummary, setCreditSummary] = useState<CreditSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -186,9 +262,32 @@ export const ExchangesPage: React.FC = () => {
     }
   }, [tab, token]);
 
+  const loadCreditSummary = useCallback(async () => {
+    if (!token) return;
+    try {
+      const response = await fetch('/api/exchanges/credits', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) return;
+      const summary: CreditSummary = {
+        credits: Number(data.credits) || 0,
+        earnedCredits: Number(data.earnedCredits) || 0,
+        lessonsTaught: Number(data.lessonsTaught) || 0,
+      };
+      setCreditSummary(summary);
+    } catch {
+      // The exchange inbox remains usable if the optional credit summary fails.
+    }
+  }, [token]);
+
   useEffect(() => {
     void loadRequests();
   }, [loadRequests]);
+
+  useEffect(() => {
+    void loadCreditSummary();
+  }, [loadCreditSummary]);
 
   const updateStatus = async (requestId: string, status: 'ACCEPTED' | 'REJECTED' | 'CANCELED') => {
     setBusyId(requestId);
@@ -202,9 +301,22 @@ export const ExchangesPage: React.FC = () => {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not update this request');
-      setActionNotice(
-        status === 'ACCEPTED' ? 'Request accepted. Contact details are now visible.' : `Request ${status.toLowerCase()}.`
-      );
+      const sessionResponse = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (sessionResponse.ok) {
+        const sessionData = await sessionResponse.json();
+        if (sessionData.user) updateCurrentUser(sessionData.user);
+      }
+      await loadCreditSummary();
+      if (status === 'ACCEPTED') {
+        const closed = Number(data.closedRequests) || 0;
+        setActionNotice(
+          closed > 0
+            ? `Request accepted. ${closed} other open request${closed === 1 ? ' was' : 's were'} closed automatically. Contact details are now visible.`
+            : 'Request accepted. Contact details are now visible.'
+        );
+      } else {
+        setActionNotice(`Request ${status.toLowerCase()}.`);
+      }
       await loadRequests();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not update this request');
@@ -218,7 +330,7 @@ export const ExchangesPage: React.FC = () => {
 
     if (error) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-14 text-center sm:rounded-xl sm:border sm:px-6 sm:py-16">
           <p className="text-body-sm font-medium text-foreground">Could not load requests</p>
           <p className="mt-1 text-caption text-muted-foreground">{error}</p>
           <Button variant="outline" size="sm" onClick={() => void loadRequests()} className="mt-4">
@@ -231,7 +343,7 @@ export const ExchangesPage: React.FC = () => {
 
     if (requests.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-14 text-center sm:rounded-xl sm:border sm:px-6 sm:py-16">
           <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
             {perspective === 'incoming' ? <Send className="h-4 w-4" /> : <Compass className="h-4 w-4" />}
           </span>
@@ -254,7 +366,7 @@ export const ExchangesPage: React.FC = () => {
     }
 
     return (
-      <div className="space-y-3">
+      <div className="divide-y divide-border md:space-y-3 md:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
         {requests.map((request) => (
           <ExchangeCard
             key={request.id}
@@ -275,9 +387,48 @@ export const ExchangesPage: React.FC = () => {
         <p className="eyebrow">Exchanges</p>
         <h1 className="mt-2 text-display-sm font-semibold text-foreground">Your learning partnerships.</h1>
         <p className="page-description">
-          Review proposals, accept a match, and unlock contact details once both sides agree.
+          Review mutual swaps or accept a one-way lesson. Contact details unlock once a request is accepted.
+        </p>
+        <p className="mt-3 text-caption-sm text-muted-foreground">
+          Swap Credits are in-app lesson credits, not cash. Earn one by teaching an accepted one-way lesson; mutual swaps are free. Your balance:{' '}
+          <span className="font-medium text-foreground">{user?.credits ?? 0}</span>.
         </p>
       </header>
+
+      <section className="overflow-hidden rounded-2xl border border-border bg-card" aria-label="Swap credit balance">
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground">
+              <Coins className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">Swap credit balance</p>
+              <p className="mt-0.5 text-heading-lg font-semibold leading-none text-foreground">
+                {creditSummary?.credits ?? user?.credits ?? 0}
+                <span className="ml-1.5 text-caption font-medium text-muted-foreground">
+                  {(creditSummary?.credits ?? user?.credits ?? 0) === 1 ? 'credit' : 'credits'} available
+                </span>
+              </p>
+              <p className="mt-1.5 text-caption-sm text-muted-foreground">In-app lesson credits; they have no cash value.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border sm:min-w-[17rem]">
+            <div className="p-3.5">
+              <p className="text-caption-sm text-muted-foreground">Earned by teaching</p>
+              <p className="mt-1 text-body-sm font-semibold text-success">+{creditSummary?.earnedCredits ?? 0} credits</p>
+            </div>
+            <div className="border-l border-border p-3.5">
+              <p className="text-caption-sm text-muted-foreground">Lessons accepted</p>
+              <p className="mt-1 text-body-sm font-semibold text-foreground">{creditSummary?.lessonsTaught ?? 0}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-start gap-2.5 border-t border-border bg-muted/30 px-4 py-3 text-caption-sm leading-relaxed text-muted-foreground sm:px-5">
+          <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+          <p>Accept a one-way lesson to earn a credit for teaching. Mutual skill swaps are free; declined or canceled requests return any reserved credit.</p>
+        </div>
+      </section>
 
       <Tabs value={tab} onValueChange={(value: ExchangeTab) => setTab(value)} className="w-full">
         <TabsList className="w-full justify-start bg-muted p-1 sm:w-fit">

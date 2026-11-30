@@ -444,7 +444,7 @@ export const ProfilePage: React.FC = () => {
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                         <GraduationCap className="h-3.5 w-3.5" /> Department
                       </dt>
-                      <dd className="max-w-[60%] text-right font-medium text-foreground">{profile.department}</dd>
+                      <dd className="max-w-[65%] break-words text-right font-medium text-foreground">{profile.department}</dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -462,7 +462,7 @@ export const ProfilePage: React.FC = () => {
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                         <Mail className="h-3.5 w-3.5" /> Email
                       </dt>
-                      <dd className="max-w-[60%] truncate text-right font-medium text-foreground">{profile.email}</dd>
+                      <dd className="max-w-[65%] break-all text-right font-medium text-foreground">{profile.email}</dd>
                     </div>
                   </dl>
                 </div>
@@ -587,16 +587,16 @@ export const ProfilePage: React.FC = () => {
                   </Button>
                 </div>
               ) : (
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0">
                   {profile.offeredSkills.map((item) => {
                     const config = PROFICIENCY_CONFIG[item.proficiency];
                     return (
-                      <div key={item.id} className="group flex items-start justify-between gap-2 rounded-lg border border-border bg-background p-3.5">
+                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3.5">
                         <div className="min-w-0">
-                          <p className="truncate text-caption font-medium text-foreground">{item.skill.name}</p>
-                          <p className="mt-0.5 truncate text-caption-sm text-muted-foreground">{item.skill.category}</p>
+                          <p className="break-words text-caption font-medium text-foreground">{item.skill.name}</p>
+                          <p className="mt-0.5 text-caption-sm text-muted-foreground">{item.skill.category}</p>
                           {item.description && (
-                            <p className="mt-1.5 line-clamp-2 text-caption-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                            <p className="mt-1.5 text-caption-sm leading-relaxed text-muted-foreground">{item.description}</p>
                           )}
                           <Badge variant={config.variant} className="mt-2 font-normal">
                             {config.label}
@@ -656,16 +656,16 @@ export const ProfilePage: React.FC = () => {
                   </Button>
                 </div>
               ) : (
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0">
                   {profile.wantedSkills.map((item) => {
                     const config = PRIORITY_CONFIG[item.priority];
                     return (
-                      <div key={item.id} className="group flex items-start justify-between gap-2 rounded-lg border border-border bg-background p-3.5">
+                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3.5">
                         <div className="min-w-0">
-                          <p className="truncate text-caption font-medium text-foreground">{item.skill.name}</p>
-                          <p className="mt-0.5 truncate text-caption-sm text-muted-foreground">{item.skill.category}</p>
+                          <p className="break-words text-caption font-medium text-foreground">{item.skill.name}</p>
+                          <p className="mt-0.5 text-caption-sm text-muted-foreground">{item.skill.category}</p>
                           {item.notes && (
-                            <p className="mt-1.5 line-clamp-2 text-caption-sm leading-relaxed text-muted-foreground">{item.notes}</p>
+                            <p className="mt-1.5 text-caption-sm leading-relaxed text-muted-foreground">{item.notes}</p>
                           )}
                           <Badge variant={config.variant} className="mt-2 font-normal">
                             {config.label}

@@ -53,12 +53,23 @@ export interface MatchScoreResult {
 }
 
 /**
+ * Skills that are already covered by an accepted exchange. Discover passes
+ * these so a skill the student has already found a partner for does not keep
+ * inflating the score or showing up as a fresh opportunity.
+ */
+export interface MatchOptions {
+  skipCurrentUserWantedSkillIds?: ReadonlySet<string>;
+  skipCandidateWantedSkillIds?: ReadonlySet<string>;
+}
+
+/**
  * Computes mutual and directional skill compatibility between current authenticated user
  * and a peer student candidate.
  */
 export function calculateMatchScore(
   currentUser: MatchingUser,
-  candidate: MatchingUser
+  candidate: MatchingUser,
+  options: MatchOptions = {}
 ): MatchScoreResult {
   // If comparing user to themselves, compatibility is not applicable
   if (currentUser.id === candidate.id) {
@@ -76,6 +87,9 @@ export function calculateMatchScore(
   // (Candidate offers what Current User wants)
   const theyCanTeachYou: MatchedSkill[] = [];
   for (const candidateOffered of candidate.offeredSkills) {
+    // Already covered by an accepted exchange: not a new opportunity.
+    if (options.skipCurrentUserWantedSkillIds?.has(candidateOffered.skillId)) continue;
+
     const userWanted = currentUser.wantedSkills.find(
       (w) =>
         w.skillId === candidateOffered.skillId ||
@@ -99,6 +113,9 @@ export function calculateMatchScore(
   // (Current User offers what Candidate wants)
   const youCanTeachThem: MatchedSkill[] = [];
   for (const userOffered of currentUser.offeredSkills) {
+    // The candidate already has a partner for this skill; they don't need it twice.
+    if (options.skipCandidateWantedSkillIds?.has(userOffered.skillId)) continue;
+
     const candidateWanted = candidate.wantedSkills.find(
       (w) =>
         w.skillId === userOffered.skillId ||

@@ -46,6 +46,18 @@ model User {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  // Swap credits: a campus currency that pays for a one-way lesson. Every
+  // student starts with one, earns one each time they teach a one-way lesson,
+  // and spends one when they ask someone who does not want their skills.
+  credits Int @default(1)
+
+  // Administrator profile. Collected from the admin during first-run onboarding
+  // instead of being hardcoded at provisioning time. Nullable for students.
+  designation      String?
+  officeLocation   String?
+  phone            String?
+  adminOnboardedAt DateTime?
+
   offeredSkills     OfferedSkill[]
   wantedSkills      WantedSkill[]
   sentExchanges     ExchangeRequest[] @relation("ExchangeSender")
@@ -82,16 +94,22 @@ model ExchangeRequest {
   id             String         @id @default(uuid())
   senderId       String
   receiverId     String
-  offeredSkillId String
+  // Null for a one-way lesson: the learner offers no skill in return.
+  offeredSkillId String?
   wantedSkillId  String
   message        String         @default("")
   status         ExchangeStatus @default(PENDING)
+  // Credits the sender paid up front for a one-way lesson (the receiver does
+  // not want any of the sender's skills). 0 means a plain two-way swap.
+  // Reserved when the request is created, refunded if it is rejected or
+  // canceled, and paid out to the receiver when it is accepted.
+  creditAmount   Int            @default(0)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
   sender       User         @relation("ExchangeSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver     User         @relation("ExchangeReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  offeredSkill OfferedSkill @relation(fields: [offeredSkillId], references: [id], onDelete: Cascade)
+  offeredSkill OfferedSkill? @relation(fields: [offeredSkillId], references: [id], onDelete: Cascade)
   wantedSkill  WantedSkill  @relation(fields: [wantedSkillId], references: [id], onDelete: Cascade)
 
   @@index([senderId, status, createdAt])

@@ -5,9 +5,9 @@ import { cn } from '../lib/utils';
 const Pulse = ({ className }: { className: string }) => <Skeleton className={className} />;
 
 export const DirectorySkeleton: React.FC = () => (
-  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3" aria-label="Loading student directory">
+  <div className="divide-y divide-border md:grid md:grid-cols-2 md:gap-4 md:divide-y-0" aria-label="Loading student directory">
     {Array.from({ length: 6 }, (_, index) => (
-      <div key={index} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div key={index} className="py-5 md:rounded-xl md:border md:border-border md:bg-card md:p-5">
         <div className="flex items-center gap-3">
           <Pulse className="h-10 w-10 rounded-full" />
           <div className="flex-1 space-y-2">
@@ -33,9 +33,9 @@ export const DirectorySkeleton: React.FC = () => (
 );
 
 export const RequestSkeleton: React.FC = () => (
-  <div className="space-y-3" aria-label="Loading exchange requests">
+  <div className="divide-y divide-border md:space-y-4 md:divide-y-0" aria-label="Loading exchange requests">
     {Array.from({ length: 3 }, (_, index) => (
-      <div key={index} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div key={index} className="py-5 md:rounded-xl md:border md:border-border md:bg-card md:p-5">
         <div className="flex justify-between">
           <div className="flex items-center gap-3">
             <Pulse className="h-9 w-9 rounded-full" />
