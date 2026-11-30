@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SkillSwap">
+  <style>
+    .tile { fill: #18181b; }
+    .mark { stroke: #fafafa; }
+
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #fafafa; }
+      .mark { stroke: #18181b; }
+    }
+  </style>
+
+  <rect class="tile" width="64" height="64" rx="14" />
+  <g class="mark" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 21h32" />
+    <path d="M41 14l7 7-7 7" />
+    <path d="M48 43H16" />
+    <path d="M23 36l-7 7 7 7" />
+  </g>
+</svg>
