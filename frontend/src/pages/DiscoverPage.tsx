@@ -30,7 +30,7 @@ import { Badge } from '../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Pagination } from '../components/ui/pagination';
-import { Alert, AlertDescription } from '../components/ui/alert';
+import { FeedbackToast } from '../components/ui/feedback-toast';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { cn } from '../lib/utils';
@@ -118,6 +118,18 @@ const ALL = 'all';
 
 const matchTone = (score: number) =>
   score >= 50 ? 'border-foreground/20 bg-secondary text-foreground' : 'border-border bg-background text-muted-foreground';
+
+const MatchScore: React.FC<{ score: number; label: string }> = ({ score, label }) => (
+  <span
+    className={cn(
+      'flex shrink-0 flex-col items-center rounded-lg border px-2.5 py-1.5 text-center',
+      matchTone(score)
+    )}
+  >
+    <span className="text-sm font-semibold leading-none tabular-nums">{score}%</span>
+    <span className="mt-1 text-micro uppercase tracking-[0.08em] opacity-70">{label}</span>
+  </span>
+);
 
 const proficiencyBadge = (level?: string) => {
   const map: Record<string, string> = {
@@ -256,6 +268,7 @@ export const DiscoverPage: React.FC = () => {
   const [stats, setStats] = useState<DiscoverResponse['stats'] | null>(null);
   const [focus, setFocus] = useState<DiscoverResponse['focus'] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [searchInput, setSearchInput] = useState('');
@@ -326,6 +339,7 @@ export const DiscoverPage: React.FC = () => {
       setFocus(data.focus ?? null);
       setTotalPages(data.totalPages);
       setTotalCount(data.total);
+      setHasLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load discover directory');
     } finally {
@@ -371,6 +385,9 @@ export const DiscoverPage: React.FC = () => {
     setShowRequestComposer(false);
     setRequestSent(false);
     setRequestError(null);
+    setRequestMessage('');
+    setRequestOfferedId('');
+    setRequestWantedId('');
   };
 
   const openRequestComposer = async () => {
@@ -459,7 +476,7 @@ export const DiscoverPage: React.FC = () => {
     sem: semFilter,
     skill: skillFilter,
     mutual: mutualOnly,
-    active: deptFilter !== ALL || semFilter !== ALL || Boolean(skillFilter.trim()) || mutualOnly,
+    active: hasActiveFilters,
     onDept: (value) => {
       setDeptFilter(value);
       setPage(1);
@@ -481,7 +498,7 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-border pb-6">
+      <header className="page-header">
         <p className="eyebrow">Discover</p>
         <h1 className="mt-2 text-display-sm font-semibold text-foreground">Find a peer, not a profile.</h1>
         <p className="page-description">
@@ -489,22 +506,35 @@ export const DiscoverPage: React.FC = () => {
         </p>
       </header>
 
-      {stats && (
-        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:rounded-xl sm:border sm:border-border sm:bg-card">
-          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
-            <p className="text-caption-sm text-muted-foreground">Peers found</p>
-            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.totalFound}</p>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
-            <p className="text-caption-sm text-muted-foreground">Mutual matches</p>
-            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.mutualMatches}</p>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 py-2.5 sm:block sm:p-5">
-            <p className="text-caption-sm text-muted-foreground">High match</p>
-            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">{stats.highMatches}</p>
-          </div>
+      <FeedbackToast
+        message={requestError || (hasLoaded ? error : null)}
+        variant="destructive"
+        className="bottom-24 lg:bottom-6"
+      />
+
+      <div
+        className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        aria-label="Directory summary"
+      >
+        <div className="flex items-baseline justify-between gap-3 px-4 py-4 sm:block sm:p-5">
+          <p className="text-caption-sm text-muted-foreground">Peers found</p>
+          <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">
+            {stats ? stats.totalFound : <span className="text-muted-foreground">—</span>}
+          </p>
         </div>
-      )}
+        <div className="flex items-baseline justify-between gap-3 px-4 py-4 sm:block sm:p-5">
+          <p className="text-caption-sm text-muted-foreground">Mutual matches</p>
+          <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">
+            {stats ? stats.mutualMatches : <span className="text-muted-foreground">—</span>}
+          </p>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 px-4 py-4 sm:block sm:p-5">
+          <p className="text-caption-sm text-muted-foreground">High match</p>
+          <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-1 sm:text-2xl">
+            {stats ? stats.highMatches : <span className="text-muted-foreground">—</span>}
+          </p>
+        </div>
+      </div>
 
       {focus && focus.coveredSkills.length > 0 && (
         <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3 text-caption sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -520,7 +550,7 @@ export const DiscoverPage: React.FC = () => {
               </>
             )}
           </p>
-          <p className="shrink-0 text-caption-sm text-muted-foreground">
+          <p className="text-caption-sm text-muted-foreground sm:max-w-[45%] sm:text-right">
             {focus.coveredSkills.length} of {focus.coveredSkills.length + focus.openSkills.length} skills matched
             {focus.matchedPartners > 0 &&
               ` · ${focus.matchedPartners} matched ${focus.matchedPartners === 1 ? 'peer' : 'peers'} hidden`}
@@ -570,7 +600,7 @@ export const DiscoverPage: React.FC = () => {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-auto min-w-[9.5rem] gap-2 text-caption">
+                <SelectTrigger className="w-auto min-w-[9.5rem] gap-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent align="end">
@@ -599,28 +629,32 @@ export const DiscoverPage: React.FC = () => {
           )}
 
           {/* Results */}
-          {loading ? (
+          {loading && !hasLoaded ? (
             <DirectorySkeleton />
-          ) : error ? (
-            <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
-              <AlertCircle className="h-6 w-6 text-muted-foreground" />
-              <p className="mt-3 text-body-sm font-medium text-foreground">Could not load the directory</p>
-              <p className="mt-1 text-caption text-muted-foreground">{error}</p>
-              <Button variant="outline" size="sm" onClick={() => void fetchStudents()} className="mt-4">
+          ) : error && !hasLoaded ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-5 py-14 text-center sm:py-16">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
+                <AlertCircle className="h-5 w-5" />
+              </span>
+              <p className="mt-4 text-heading-sm font-semibold text-foreground">Could not load the directory</p>
+              <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">{error}</p>
+              <Button variant="outline" size="sm" onClick={() => void fetchStudents()} className="mt-5">
                 <RefreshCw className="h-3.5 w-3.5" />
                 Try again
               </Button>
             </div>
           ) : students.length === 0 ? (
             focus && focus.openSkills.length === 0 ? (
-              <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
-                <CheckCircle2 className="h-6 w-6 text-success" />
-                <p className="mt-3 text-body-sm font-medium text-foreground">Every skill on your list has a partner</p>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-5 py-14 text-center sm:py-16">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-success">
+                  <CheckCircle2 className="h-5 w-5" />
+                </span>
+                <p className="mt-4 text-heading-sm font-semibold text-foreground">Every skill on your list has a partner</p>
                 <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
                   Nothing left to match on. Add a new skill you want to learn, or pick up where you left off with your
                   current exchanges.
                 </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   <Button size="sm" asChild>
                     <Link to="/profile">Add a learning goal</Link>
                   </Button>
@@ -630,9 +664,11 @@ export const DiscoverPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-16 text-center sm:rounded-xl sm:border sm:px-6 sm:py-20">
-                <Compass className="h-6 w-6 text-muted-foreground" />
-                <p className="mt-3 text-body-sm font-medium text-foreground">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-5 py-14 text-center sm:py-16">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
+                  <Compass className="h-5 w-5" />
+                </span>
+                <p className="mt-4 text-heading-sm font-semibold text-foreground">
                   {hasActiveFilters ? 'No peers match these filters' : 'No one available for what you still need'}
                 </p>
                 <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
@@ -644,7 +680,7 @@ export const DiscoverPage: React.FC = () => {
                         ? `Nobody on campus lists ${focus.openSkills.map((skill) => skill.name).join(', ')} as something they can teach yet. Add another learning goal, or check back as more students join.`
                         : 'Check back once more students have listed their skills.'}
                 </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {hasActiveFilters ? (
                     <Button variant="outline" size="sm" onClick={clearAllFilters}>
                       Clear filters
@@ -690,19 +726,18 @@ export const DiscoverPage: React.FC = () => {
                           <h2 className="break-words text-caption font-semibold leading-snug text-foreground transition-colors group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                             {student.name}
                           </h2>
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-caption-sm text-muted-foreground">
-                            <GraduationCap className="h-3 w-3 shrink-0" />
-                            <span className="break-words">{student.department}</span>
-                            <span className="text-border">·</span>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption-sm text-muted-foreground">
+                            <span className="inline-flex min-w-0 items-center gap-1">
+                              <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+                              <span className="break-words">{student.department}</span>
+                            </span>
+                            <span className="text-muted-foreground/50">·</span>
                             <span className="shrink-0">Sem {student.semester}</span>
                           </p>
                         </div>
                       </div>
 
-                      <span className={cn('flex shrink-0 flex-col items-center rounded-md border px-2 py-1 text-center', matchTone(student.match.score))}>
-                        <span className="text-sm font-semibold leading-none">{student.match.score}%</span>
-                        <span className="mt-0.5 text-[0.6rem] uppercase tracking-[0.08em] opacity-70">match</span>
-                      </span>
+                      <MatchScore score={student.match.score} label="match" />
                     </div>
 
                     {student.match.isMutual ? (
@@ -757,7 +792,7 @@ export const DiscoverPage: React.FC = () => {
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {student.offeredSkills.slice(0, 6).map((skill) => (
-                        <Badge key={skill.id} variant="outline" className="font-normal text-muted-foreground">
+                        <Badge key={skill.id} variant="outline" className="max-w-full break-words font-normal text-muted-foreground">
                           {skill.skill.name}
                         </Badge>
                       ))}
@@ -787,7 +822,7 @@ export const DiscoverPage: React.FC = () => {
 
       {/* ===== Student profile dialog ===== */}
       <Dialog open={!!selectedStudent} onOpenChange={(open) => !open && closeModal()}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0 sm:max-w-3xl">
           {modalLoading ? (
             <div className="flex items-center justify-center py-24">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -800,34 +835,34 @@ export const DiscoverPage: React.FC = () => {
                     {modalStudent.name.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <DialogTitle className="text-heading-lg">{modalStudent.name}</DialogTitle>
+                    <DialogTitle className="text-heading-lg font-semibold">{modalStudent.name}</DialogTitle>
                     <DialogDescription className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
                       <span className="inline-flex items-center gap-1">
                         <GraduationCap className="h-3.5 w-3.5" />
                         {modalStudent.department}
                       </span>
-                      <span className="text-border">·</span>
+                      <span className="text-muted-foreground/50">·</span>
                       <span className="inline-flex items-center gap-1">
                         <Layers className="h-3.5 w-3.5" />
                         Semester {modalStudent.semester}
                       </span>
-                      <span className="text-border">·</span>
+                      <span className="text-muted-foreground/50">·</span>
                       <span className="inline-flex items-center gap-1 font-mono">
-                        <Hash className="h-3 w-3" />
+                        <Hash className="h-3.5 w-3.5" />
                         {modalStudent.rollNumber}
                       </span>
                     </DialogDescription>
                   </div>
-                  <span className={cn('hidden shrink-0 flex-col items-center rounded-lg border px-3 py-2 text-center sm:flex', matchTone(modalStudent.match.score))}>
-                    <span className="text-lg font-semibold leading-none">{modalStudent.match.score}%</span>
-                    <span className="mt-1 text-[0.6rem] uppercase tracking-[0.08em] opacity-70">
-                      {modalStudent.match.isMutual
+                  <MatchScore
+                    score={modalStudent.match.score}
+                    label={
+                      modalStudent.match.isMutual
                         ? 'mutual'
                         : modalStudent.match.theyCanTeachYou.length > 0 || modalStudent.match.youCanTeachThem.length > 0
                           ? 'one-way'
-                          : 'match'}
-                    </span>
-                  </span>
+                          : 'match'
+                    }
+                  />
                 </div>
               </DialogHeader>
 
@@ -850,7 +885,7 @@ export const DiscoverPage: React.FC = () => {
                     </span>
                   </div>
                 ) : modalStudent.exchange ? (
-                  <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3.5 text-caption">
+                  <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3 text-caption">
                     {modalStudent.exchange.status === 'ACCEPTED' ? (
                       <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                     ) : (
@@ -899,29 +934,25 @@ export const DiscoverPage: React.FC = () => {
                     </div>
 
                     {requestCreditCost > 0 && (
-                      <p className="rounded-lg border border-border bg-background px-3 py-2 text-caption-sm leading-relaxed text-muted-foreground">
-                        This student does not want any of your offered skills, so none will be listed as a return. If accepted, they teach the selected lesson and earn 1 Swap Credit.
+                      <p className="rounded-lg border border-warning/20 bg-warning-muted px-3 py-2 text-caption-sm leading-relaxed text-warning">
+                        {modalStudent.name} does not want any of your offered skills, so no return skill is listed.
                       </p>
                     )}
 
                     <p className="rounded-lg border border-border bg-background px-3 py-2 text-caption-sm leading-relaxed text-muted-foreground">
                       {requestCreditCost === 0
                         ? `Mutual swap — no credits needed. Balance: ${mySkills?.credits ?? user?.credits ?? 0} Swap Credits.`
-                        : `One-way lesson — 1 Swap Credit will be reserved when you send this request and returned if it is declined or canceled. Balance: ${mySkills?.credits ?? user?.credits ?? 0}.`}
+                        : `One-way lesson — 1 Swap Credit is reserved now and returned if the request is declined or canceled. If accepted, ${modalStudent.name} earns it. Balance: ${mySkills?.credits ?? user?.credits ?? 0}.`}
                     </p>
 
-                    {requestError && (
-                      <Alert variant="destructive">
-                        <AlertDescription>{requestError}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    <div className={cn('grid gap-3', requestCreditCost === 0 && 'sm:grid-cols-2')}>
+                    <div className={cn('grid gap-3', requestCreditCost === 0 && 'sm:grid-cols-2 sm:items-end')}>
                       {requestCreditCost === 0 && (
                         <div className="space-y-2">
-                          <Label className="text-caption-sm text-muted-foreground">Skill you’ll teach in return</Label>
+                          <Label htmlFor="request-offered" className="text-caption-sm text-muted-foreground">
+                            Skill you’ll teach in return
+                          </Label>
                           <Select value={requestOfferedId} onValueChange={setRequestOfferedId}>
-                            <SelectTrigger>
+                            <SelectTrigger id="request-offered">
                               <SelectValue placeholder="Choose a skill they want" />
                             </SelectTrigger>
                             <SelectContent>
@@ -938,9 +969,11 @@ export const DiscoverPage: React.FC = () => {
                       )}
 
                       <div className="space-y-2">
-                        <Label className="text-caption-sm text-muted-foreground">You want to learn</Label>
+                        <Label htmlFor="request-wanted" className="text-caption-sm text-muted-foreground">
+                          You want to learn
+                        </Label>
                         <Select value={requestWantedId} onValueChange={setRequestWantedId}>
-                          <SelectTrigger>
+                          <SelectTrigger id="request-wanted">
                             <SelectValue placeholder={`A skill ${modalStudent.name} offers`} />
                           </SelectTrigger>
                           <SelectContent>
@@ -961,8 +994,11 @@ export const DiscoverPage: React.FC = () => {
                     )}
 
                     <div className="space-y-2">
-                      <Label className="text-caption-sm text-muted-foreground">Message (optional)</Label>
+                      <Label htmlFor="request-message" className="text-caption-sm text-muted-foreground">
+                        Message (optional)
+                      </Label>
                       <Textarea
+                        id="request-message"
                         value={requestMessage}
                         onChange={(event) => setRequestMessage(event.target.value)}
                         maxLength={1000}
@@ -971,7 +1007,7 @@ export const DiscoverPage: React.FC = () => {
                       />
                     </div>
 
-                    <DialogFooter className="gap-2">
+                    <DialogFooter>
                       <Button type="button" variant="ghost" onClick={() => setShowRequestComposer(false)}>
                         Back
                       </Button>
@@ -984,18 +1020,13 @@ export const DiscoverPage: React.FC = () => {
                           (requestCreditCost > 0 && (mySkills?.credits ?? user?.credits ?? 0) < requestCreditCost)
                         }
                       >
-                        {requestLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowLeftRight className="h-3.5 w-3.5" />}
+                        {requestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowLeftRight className="h-4 w-4" />}
                         Send request
                       </Button>
                     </DialogFooter>
                   </form>
                 ) : (
                   <div className="space-y-2">
-                    {requestError && (
-                      <Alert variant="destructive">
-                        <AlertDescription>{requestError}</AlertDescription>
-                      </Alert>
-                    )}
                     <Button className="w-full" onClick={() => void openRequestComposer()} disabled={requestLoading}>
                       {requestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowLeftRight className="h-4 w-4" />}
                       Propose a skill exchange
@@ -1005,7 +1036,7 @@ export const DiscoverPage: React.FC = () => {
 
                 {/* Compatibility */}
                 <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
-                  <h3 className="flex items-center gap-2 text-caption-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                  <h3 className="eyebrow flex items-center gap-2">
                     <Zap className="h-3.5 w-3.5" />
                     Compatibility
                   </h3>
@@ -1074,7 +1105,7 @@ export const DiscoverPage: React.FC = () => {
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {modalStudent.match.commonInterests.map((skill) => (
-                          <Badge key={skill.skillId} variant="outline" className="font-normal text-muted-foreground">
+                          <Badge key={skill.skillId} variant="outline" className="max-w-full break-words font-normal text-muted-foreground">
                             {skill.skillName}
                           </Badge>
                         ))}

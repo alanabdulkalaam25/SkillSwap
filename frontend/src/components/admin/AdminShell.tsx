@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -69,23 +69,30 @@ export const AdminShell: React.FC<AdminShellProps> = ({
 }) => {
   const { logout } = useAuth();
   const initials = adminInitials(name);
+  const mobileNavRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mobileNavRef.current
+      ?.querySelector<HTMLButtonElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }, [active]);
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       {/* ---------- Desktop console rail ---------- */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-background lg:flex">
-        <div className="flex h-16 items-center gap-3 border-b border-border px-5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-background lg:flex">
+        <div className="flex h-14 items-center gap-3 border-b border-border px-5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <ShieldCheck className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
             <p className="truncate text-[0.95rem] font-semibold leading-tight tracking-[-0.02em]">SkillSwap</p>
-            <p className="eyebrow text-[0.6rem] leading-tight">Administration</p>
+            <p className="eyebrow text-micro leading-tight">Administration</p>
           </div>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Administration sections">
-          <p className="eyebrow px-3 pb-1 pt-2 text-[0.62rem]">Console</p>
+          <p className="eyebrow px-3 pb-1 pt-2 text-micro">Console</p>
           {ADMIN_NAV.map(({ id, label, icon: Icon }) => {
             const isActive = id === active;
             return (
@@ -95,10 +102,10 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 onClick={() => onNavigate(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'group flex w-full items-center gap-2.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors duration-fast',
+                  'group flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-fast',
                   isActive
-                    ? 'border-border bg-secondary text-foreground shadow-card'
-                    : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground'
+                    ? 'bg-secondary text-foreground'
+                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
                 <Icon className={cn('h-[1.05rem] w-[1.05rem] shrink-0', isActive && 'stroke-[2.3]')} />
@@ -109,10 +116,10 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           })}
 
           <div className="pt-4">
-            <p className="eyebrow px-3 pb-1 text-[0.62rem]">Shortcuts</p>
+            <p className="eyebrow px-3 pb-1 text-micro">Shortcuts</p>
             <Link
               to="/dashboard"
-              className="flex items-center gap-2.5 rounded-md border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground"
+              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground"
             >
               <UserRound className="h-[1.05rem] w-[1.05rem] shrink-0" />
               Student view
@@ -121,8 +128,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         </nav>
 
         <div className="border-t border-border p-3">
-          <div className="flex items-center gap-2.5 rounded-md px-1 py-1.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-caption font-semibold text-background">
+          <div className="flex items-center gap-2.5 px-3 py-1.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-secondary-foreground">
               {initials}
             </span>
             <div className="min-w-0 flex-1">
@@ -130,7 +137,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
               <p className="truncate text-caption-sm text-muted-foreground">{designation || email}</p>
             </div>
           </div>
-          <div className="mt-1 flex items-center justify-between">
+          <div className="mt-1 flex items-center justify-between px-3">
             <ThemeToggle />
             <button
               type="button"
@@ -168,7 +175,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({
             </button>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-2" aria-label="Administration sections">
+        <nav
+          ref={mobileNavRef}
+          className="flex snap-x snap-mandatory gap-1 overflow-x-auto scroll-smooth scroll-px-4 px-4 pb-2"
+          aria-label="Administration sections"
+        >
           {ADMIN_NAV.map(({ id, label, icon: Icon }) => {
             const isActive = id === active;
             return (
@@ -178,7 +189,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 onClick={() => onNavigate(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-caption font-medium transition-colors',
+                  'inline-flex shrink-0 snap-start items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-caption font-medium transition-colors',
                   isActive
                     ? 'border-border bg-secondary text-foreground'
                     : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -193,9 +204,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       </header>
 
       {/* ---------- Console content ---------- */}
-      <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-10 xl:px-14">
-          <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="lg:pl-60">
+        <main className="app-main">
+          <header className="page-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <p className="eyebrow">Administration</p>
               <h1 className="mt-2 text-display-sm font-semibold text-foreground">{title}</h1>

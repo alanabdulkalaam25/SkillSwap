@@ -76,8 +76,8 @@ export const AdminPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted/40 px-6">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-foreground text-background">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <ShieldAlert className="h-5 w-5" />
         </span>
         <div className="flex items-center gap-2 text-caption text-muted-foreground">
@@ -90,7 +90,7 @@ export const AdminPage: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/40 px-5">
+      <div className="flex min-h-screen items-center justify-center bg-background px-5">
         <Card className="w-full max-w-md">
           <CardContent className="space-y-4 p-6 text-center">
             <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-destructive-muted text-destructive">

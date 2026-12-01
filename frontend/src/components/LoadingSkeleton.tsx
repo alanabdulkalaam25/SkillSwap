@@ -33,9 +33,9 @@ export const DirectorySkeleton: React.FC = () => (
 );
 
 export const RequestSkeleton: React.FC = () => (
-  <div className="divide-y divide-border md:space-y-4 md:divide-y-0" aria-label="Loading exchange requests">
+  <div className="divide-y divide-border md:space-y-4 md:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0" aria-label="Loading exchange requests">
     {Array.from({ length: 3 }, (_, index) => (
-      <div key={index} className="py-5 md:rounded-xl md:border md:border-border md:bg-card md:p-5">
+      <div key={index} className="py-5 md:rounded-xl md:border md:border-border md:bg-card md:p-5 xl:shadow-card">
         <div className="flex justify-between">
           <div className="flex items-center gap-3">
             <Pulse className="h-9 w-9 rounded-full" />

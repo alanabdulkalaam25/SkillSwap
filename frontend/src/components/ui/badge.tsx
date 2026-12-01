@@ -7,7 +7,7 @@ const styles: Record<Variant, string> = {
   default: 'border-transparent bg-primary text-primary-foreground',
   secondary: 'border-transparent bg-secondary text-secondary-foreground',
   outline: 'border-border bg-transparent text-foreground',
-  muted: 'border-transparent bg-muted text-muted-foreground',
+  muted: 'border-transparent bg-muted text-foreground/80',
   destructive: 'border-destructive/20 bg-destructive-muted text-destructive',
   success: 'border-success/20 bg-success-muted text-success',
   warning: 'border-warning/20 bg-warning-muted text-warning',

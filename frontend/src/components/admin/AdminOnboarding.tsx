@@ -5,7 +5,8 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
-import { Alert } from '../ui/alert';
+import { FeedbackToast } from '../ui/feedback-toast';
+import { Card, CardContent } from '../ui/card';
 import type { AdminProfile } from '../../types';
 
 interface AdminOnboardingProps {
@@ -72,16 +73,16 @@ export const AdminOnboarding: React.FC<AdminOnboardingProps> = ({ profile, onCom
   };
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground text-background">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <ShieldCheck className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.2} />
             </span>
             <div>
               <p className="text-[0.95rem] font-semibold leading-tight tracking-[-0.02em]">SkillSwap</p>
-              <p className="eyebrow text-[0.6rem] leading-tight">Administration</p>
+              <p className="eyebrow text-micro leading-tight">Administration</p>
             </div>
           </div>
           <button
@@ -95,7 +96,7 @@ export const AdminOnboarding: React.FC<AdminOnboardingProps> = ({ profile, onCom
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
         <div className="animate-slide-up">
           <p className="eyebrow">One-time setup</p>
           <h1 className="mt-2 text-display-sm font-semibold text-foreground">Tell us who is administering.</h1>
@@ -104,27 +105,24 @@ export const AdminOnboarding: React.FC<AdminOnboardingProps> = ({ profile, onCom
             record shown alongside the moderation actions you take on this campus. You can change them any time in Settings.
           </p>
 
-          <div className="mt-6 rounded-xl border border-border bg-card p-5 shadow-card sm:p-7">
-            <div className="mb-6 flex items-start gap-3 rounded-lg border border-border bg-muted/60 p-3.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+          <Card className="mt-6">
+            <CardContent className="p-5 sm:p-6">
+            <div className="mb-6 flex items-start gap-3 rounded-lg border border-border bg-muted/60 p-4">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
                 <UserRound className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0">
-                <p className="text-caption font-medium text-foreground">Signing in as {profile.email}</p>
+                <p className="break-words text-caption font-medium text-foreground">Signing in as {profile.email}</p>
                 <p className="text-caption-sm text-muted-foreground">
                   Staff ID <span className="font-mono">{profile.rollNumber}</span>. Your email and staff ID cannot be edited here.
                 </p>
               </div>
             </div>
 
-            {error && (
-              <Alert variant="destructive" className="mb-5">
-                {error}
-              </Alert>
-            )}
+            <FeedbackToast message={error} variant="destructive" />
 
             <form onSubmit={submit} className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="admin-name">Full name</Label>
                   <Input
@@ -236,7 +234,8 @@ export const AdminOnboarding: React.FC<AdminOnboardingProps> = ({ profile, onCom
                 </Button>
               </div>
             </form>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </div>

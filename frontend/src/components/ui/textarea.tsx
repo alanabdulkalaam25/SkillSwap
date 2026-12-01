@@ -8,7 +8,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     <textarea
       ref={ref}
       className={cn(
-        'control min-h-[80px] resize-y',
+        'control block h-auto min-h-0 resize-y py-2.5',
         className
       )}
       {...props}

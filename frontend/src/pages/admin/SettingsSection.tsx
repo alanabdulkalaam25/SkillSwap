@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
-import { Alert } from '../../components/ui/alert';
+import { FeedbackToast } from '../../components/ui/feedback-toast';
 import type { AdminProfile } from '../../types';
 
 interface SettingsSectionProps {
@@ -80,21 +80,20 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ token, profile
   };
 
   return (
-    <div className="space-y-4">
-      {error && <Alert variant="destructive">{error}</Alert>}
-      {notice && <Alert variant="success">{notice}</Alert>}
+    <div className="space-y-5">
+      <FeedbackToast message={error || notice} variant={error ? 'destructive' : 'success'} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Administrator profile</CardTitle>
+            <CardHeader className="pb-3 sm:pb-3">
+              <CardTitle>Administrator profile</CardTitle>
             <CardDescription className="mt-1">
               These details identify you as the campus administrator. They were collected during setup and stay editable here.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={save} className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="settings-name">Full name</Label>
                   <Input id="settings-name" required minLength={2} maxLength={120} value={form.name} onChange={update('name')} />
@@ -147,7 +146,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ token, profile
                 <div className="space-y-2 sm:col-span-2">
                   <div className="flex items-baseline justify-between gap-3">
                     <Label htmlFor="settings-bio">Short bio</Label>
-                    <span className="text-caption-sm text-muted-foreground">{form.bio.length}/600</span>
+                    <span className="text-caption-sm text-muted-foreground">Optional · {form.bio.length}/600</span>
                   </div>
                   <Textarea id="settings-bio" maxLength={600} rows={3} value={form.bio} onChange={update('bio')} />
                 </div>
@@ -169,9 +168,9 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ token, profile
           </CardContent>
         </Card>
 
-        <div className="space-y-4">
+    <div className="space-y-5">
           <Card>
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-3 sm:pb-3">
               <CardTitle>Account</CardTitle>
               <CardDescription className="mt-1">Managed by your college, not editable here.</CardDescription>
             </CardHeader>
@@ -210,7 +209,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ token, profile
           </Card>
 
           <Card>
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-3 sm:pb-3">
               <CardTitle>Workspace</CardTitle>
               <CardDescription className="mt-1">Student-facing tools stay available when you need to check them.</CardDescription>
             </CardHeader>
@@ -221,7 +220,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ token, profile
                   Open student view
                 </Link>
               </Button>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
+              <div className="flex h-10 items-center justify-between rounded-md border border-border px-3">
                 <span className="text-caption font-medium text-foreground">Appearance</span>
                 <ThemeToggle />
               </div>

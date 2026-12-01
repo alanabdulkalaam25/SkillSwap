@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -19,8 +19,7 @@ import { RequestSkeleton } from '../components/LoadingSkeleton';
 import { Button } from '../components/ui/button';
 import { Badge, type BadgeProps } from '../components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
-import { Alert, AlertDescription } from '../components/ui/alert';
-import { cn } from '../lib/utils';
+import { FeedbackToast } from '../components/ui/feedback-toast';
 
 type BadgeVariant = BadgeProps['variant'];
 
@@ -71,7 +70,7 @@ const ExchangeCard: React.FC<{
   const isPending = request.status === 'PENDING';
 
   return (
-    <article className="flex h-full flex-col border-b border-border py-5 transition-colors duration-normal last:border-b-0 md:rounded-xl md:border md:border-border md:bg-card md:p-5 md:shadow-card md:hover:border-foreground/20">
+    <article className="flex h-full flex-col py-5 transition-colors duration-normal md:rounded-xl md:border md:border-border md:bg-card md:p-5 md:shadow-card md:hover:border-foreground/20">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-secondary-foreground">
@@ -79,9 +78,9 @@ const ExchangeCard: React.FC<{
           </span>
           <div className="min-w-0">
             <h2 className="break-words text-caption font-semibold leading-snug text-foreground">{other.name}</h2>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-caption-sm text-muted-foreground">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption-sm text-muted-foreground">
               <span className="break-words">{other.department}</span>
-              <span className="text-border">·</span>
+              <span className="text-muted-foreground/50">·</span>
               <span className="whitespace-nowrap">Semester {other.semester}</span>
             </p>
             <p className="mt-0.5 text-caption-sm text-muted-foreground">
@@ -95,7 +94,7 @@ const ExchangeCard: React.FC<{
       </div>
 
       {request.creditAmount > 0 ? (
-        <div className="mt-4 rounded-xl border border-warning/25 bg-warning-muted/40 p-4 sm:p-5">
+        <div className="mt-4 rounded-lg border border-warning/25 bg-warning-muted p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
@@ -115,8 +114,8 @@ const ExchangeCard: React.FC<{
           </div>
         </div>
       ) : (
-        <div className="mt-4 divide-y divide-border md:grid md:grid-cols-[1fr_auto_1fr] md:items-stretch md:gap-2 md:divide-y-0">
-          <div className="py-2 first:pt-0 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-3.5 md:py-3.5">
+        <div className="mt-4 divide-y divide-border md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-stretch md:gap-2 md:divide-y-0">
+          <div className="py-2 first:pt-0 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-4">
             <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
               {incoming ? 'They offer' : 'You offer'}
             </p>
@@ -134,7 +133,7 @@ const ExchangeCard: React.FC<{
             </span>
           </div>
 
-          <div className="py-2 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-3.5 md:py-3.5">
+          <div className="py-2 md:rounded-lg md:border md:border-border md:bg-muted/30 md:p-4">
             <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">
               {incoming ? 'They want to learn' : 'You want to learn'}
             </p>
@@ -152,7 +151,7 @@ const ExchangeCard: React.FC<{
 
       {request.creditAmount > 0 && (
         request.status === 'ACCEPTED' ? (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-success/20 bg-success-muted p-3.5 text-success sm:p-4">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-success/20 bg-success-muted p-3.5 text-success sm:p-4">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/70">
                 {incoming ? <BadgeCheck className="h-5 w-5" /> : <Coins className="h-5 w-5" />}
@@ -167,7 +166,7 @@ const ExchangeCard: React.FC<{
             <span className="shrink-0 text-lg font-semibold">{incoming ? '+' : '−'}{request.creditAmount}</span>
           </div>
         ) : (
-          <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3.5 py-3 text-caption-sm leading-relaxed text-muted-foreground">
+          <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3 text-caption-sm leading-relaxed text-muted-foreground">
             <Coins className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {request.status === 'PENDING'
@@ -189,7 +188,7 @@ const ExchangeCard: React.FC<{
       )}
 
       {request.status === 'ACCEPTED' && request.contactEmail && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-success-muted p-3 text-caption text-success md:border md:border-success/20">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-success/20 bg-success-muted p-3.5 text-caption text-success">
           <Mail className="h-4 w-4 shrink-0" />
           <span className="font-semibold">Contact unlocked</span>
           <a className="break-all underline underline-offset-2" href={`mailto:${request.contactEmail}`}>
@@ -237,7 +236,9 @@ const ExchangeCard: React.FC<{
 export const ExchangesPage: React.FC = () => {
   const { token, user, updateCurrentUser } = useAuth();
   const [tab, setTab] = useState<ExchangeTab>('incoming');
-  const [requests, setRequests] = useState<ExchangeRequest[]>([]);
+  const requestsCache = useRef<Record<ExchangeTab, ExchangeRequest[] | null>>({ incoming: null, sent: null });
+  const requestListsInitialized = useRef(false);
+  const [requestsByTab, setRequestsByTab] = useState(requestsCache.current);
   const [creditSummary, setCreditSummary] = useState<CreditSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -245,22 +246,52 @@ export const ExchangesPage: React.FC = () => {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const loadRequests = useCallback(async () => {
-    setLoading(true);
+  const loadRequests = useCallback(async (options?: { silent?: boolean }) => {
+    const targetTab = tab;
+    if (!options?.silent && requestsCache.current[targetTab] === null) setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/exchanges/${tab}`, {
+      const response = await fetch(`/api/exchanges/${targetTab}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load exchange requests');
-      setRequests(data.requests || []);
+      const next = { ...requestsCache.current, [targetTab]: data.requests || [] };
+      requestsCache.current = next;
+      setRequestsByTab(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load exchange requests');
     } finally {
       setLoading(false);
     }
   }, [tab, token]);
+
+  const loadBothRequestLists = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const [incomingResponse, sentResponse] = await Promise.all([
+        fetch('/api/exchanges/incoming', { headers }),
+        fetch('/api/exchanges/sent', { headers }),
+      ]);
+      const [incomingData, sentData] = await Promise.all([incomingResponse.json(), sentResponse.json()]);
+      if (!incomingResponse.ok) throw new Error(incomingData.error || 'Could not load incoming requests');
+      if (!sentResponse.ok) throw new Error(sentData.error || 'Could not load sent requests');
+      const next = {
+        incoming: incomingData.requests || [],
+        sent: sentData.requests || [],
+      };
+      requestsCache.current = next;
+      setRequestsByTab(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load exchange requests');
+    } finally {
+      setLoading(false);
+      requestListsInitialized.current = true;
+    }
+  }, [token]);
 
   const loadCreditSummary = useCallback(async () => {
     if (!token) return;
@@ -282,8 +313,14 @@ export const ExchangesPage: React.FC = () => {
   }, [token]);
 
   useEffect(() => {
-    void loadRequests();
-  }, [loadRequests]);
+    void loadBothRequestLists();
+  }, [loadBothRequestLists]);
+
+  useEffect(() => {
+    if (requestListsInitialized.current && requestsCache.current[tab] === null) {
+      void loadRequests();
+    }
+  }, [tab, loadRequests]);
 
   useEffect(() => {
     void loadCreditSummary();
@@ -317,7 +354,13 @@ export const ExchangesPage: React.FC = () => {
       } else {
         setActionNotice(`Request ${status.toLowerCase()}.`);
       }
-      await loadRequests();
+      if (status === 'ACCEPTED') {
+        const otherTab: ExchangeTab = tab === 'incoming' ? 'sent' : 'incoming';
+        const next = { ...requestsCache.current, [otherTab]: null };
+        requestsCache.current = next;
+        setRequestsByTab(next);
+      }
+      await loadRequests({ silent: true });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not update this request');
     } finally {
@@ -326,11 +369,13 @@ export const ExchangesPage: React.FC = () => {
   };
 
   const renderList = (perspective: ExchangeTab) => {
-    if (loading) return <RequestSkeleton />;
+    const requests = requestsByTab[perspective];
 
-    if (error) {
+    if (requests === null && loading) return <RequestSkeleton />;
+
+    if (requests === null && error) {
       return (
-        <div className="flex flex-col items-center justify-center border-y border-dashed border-border px-2 py-14 text-center sm:rounded-xl sm:border sm:px-6 sm:py-16">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-5 py-14 text-center sm:py-16">
           <p className="text-body-sm font-medium text-foreground">Could not load requests</p>
           <p className="mt-1 text-caption text-muted-foreground">{error}</p>
           <Button variant="outline" size="sm" onClick={() => void loadRequests()} className="mt-4">
@@ -340,6 +385,8 @@ export const ExchangesPage: React.FC = () => {
         </div>
       );
     }
+
+    if (requests === null) return <RequestSkeleton />;
 
     if (requests.length === 0) {
       return (
@@ -366,7 +413,7 @@ export const ExchangesPage: React.FC = () => {
     }
 
     return (
-      <div className="divide-y divide-border md:space-y-3 md:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
+      <div className="divide-y divide-border md:space-y-4 md:divide-y-0 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
         {requests.map((request) => (
           <ExchangeCard
             key={request.id}
@@ -381,50 +428,54 @@ export const ExchangesPage: React.FC = () => {
     );
   };
 
+  const activeRequests = requestsByTab[tab] ?? [];
+
   return (
     <div className="space-y-6">
-      <header className="border-b border-border pb-6">
+      <header className="page-header">
         <p className="eyebrow">Exchanges</p>
         <h1 className="mt-2 text-display-sm font-semibold text-foreground">Your learning partnerships.</h1>
         <p className="page-description">
           Review mutual swaps or accept a one-way lesson. Contact details unlock once a request is accepted.
         </p>
-        <p className="mt-3 text-caption-sm text-muted-foreground">
-          Swap Credits are in-app lesson credits, not cash. Earn one by teaching an accepted one-way lesson; mutual swaps are free. Your balance:{' '}
-          <span className="font-medium text-foreground">{user?.credits ?? 0}</span>.
-        </p>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card" aria-label="Swap credit balance">
-        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <section className="overflow-hidden rounded-xl border border-border bg-card" aria-label="Swap credit balance">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground">
               <Coins className="h-5 w-5" />
             </span>
-            <div>
-              <p className="text-caption-sm font-medium uppercase tracking-[0.1em] text-muted-foreground">Swap credit balance</p>
-              <p className="mt-0.5 text-heading-lg font-semibold leading-none text-foreground">
-                {creditSummary?.credits ?? user?.credits ?? 0}
-                <span className="ml-1.5 text-caption font-medium text-muted-foreground">
-                  {(creditSummary?.credits ?? user?.credits ?? 0) === 1 ? 'credit' : 'credits'} available
+            <div className="min-w-0">
+              <p className="eyebrow">Swap credit balance</p>
+              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-heading-lg font-semibold leading-none text-foreground">
+                  {creditSummary ? creditSummary.credits : '—'}
+                </span>
+                <span className="text-caption font-medium text-muted-foreground">
+                  {creditSummary?.credits === 1 ? 'credit available' : 'credits available'}
                 </span>
               </p>
               <p className="mt-1.5 text-caption-sm text-muted-foreground">In-app lesson credits; they have no cash value.</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border sm:min-w-[17rem]">
-            <div className="p-3.5">
+          <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-border sm:min-w-[17rem]">
+            <div className="p-4">
               <p className="text-caption-sm text-muted-foreground">Earned by teaching</p>
-              <p className="mt-1 text-body-sm font-semibold text-success">+{creditSummary?.earnedCredits ?? 0} credits</p>
+              <p className="mt-1 text-body-sm font-semibold text-success">
+                {creditSummary ? `+${creditSummary.earnedCredits}` : '—'} credits
+              </p>
             </div>
-            <div className="border-l border-border p-3.5">
+            <div className="border-l border-border p-4">
               <p className="text-caption-sm text-muted-foreground">Lessons accepted</p>
-              <p className="mt-1 text-body-sm font-semibold text-foreground">{creditSummary?.lessonsTaught ?? 0}</p>
+              <p className="mt-1 text-body-sm font-semibold text-foreground">
+                {creditSummary ? creditSummary.lessonsTaught : '—'}
+              </p>
             </div>
           </div>
         </div>
-        <div className="flex items-start gap-2.5 border-t border-border bg-muted/30 px-4 py-3 text-caption-sm leading-relaxed text-muted-foreground sm:px-5">
+        <div className="flex items-start gap-2.5 border-t border-border bg-muted/30 px-5 py-3 text-caption-sm leading-relaxed text-muted-foreground sm:px-6">
           <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
           <p>Accept a one-way lesson to earn a credit for teaching. Mutual skill swaps are free; declined or canceled requests return any reserved credit.</p>
         </div>
@@ -434,37 +485,32 @@ export const ExchangesPage: React.FC = () => {
         <TabsList className="w-full justify-start bg-muted p-1 sm:w-fit">
           <TabsTrigger value="incoming" className="flex-1 gap-2 sm:flex-none">
             Incoming
-            {!loading && tab === 'incoming' && requests.length > 0 && (
-              <span className="rounded-full bg-background px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
-                {requests.length}
+            {!loading && tab === 'incoming' && activeRequests.length > 0 && (
+              <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-micro font-medium tabular-nums text-muted-foreground">
+                {activeRequests.length}
               </span>
             )}
           </TabsTrigger>
           <TabsTrigger value="sent" className="flex-1 gap-2 sm:flex-none">
             Sent
-            {!loading && tab === 'sent' && requests.length > 0 && (
-              <span className="rounded-full bg-background px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
-                {requests.length}
+            {!loading && tab === 'sent' && activeRequests.length > 0 && (
+              <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-micro font-medium tabular-nums text-muted-foreground">
+                {activeRequests.length}
               </span>
             )}
           </TabsTrigger>
         </TabsList>
 
-        {actionError && (
-          <Alert variant="destructive" className="mt-4">
-            <AlertDescription>{actionError}</AlertDescription>
-          </Alert>
-        )}
-        {actionNotice && (
-          <Alert variant="success" className="mt-4 animate-in">
-            <AlertDescription>{actionNotice}</AlertDescription>
-          </Alert>
-        )}
+        <FeedbackToast
+          message={actionError || actionNotice}
+          variant={actionError ? 'destructive' : 'success'}
+          className="bottom-24 lg:bottom-6"
+        />
 
-        <TabsContent value="incoming" className={cn('mt-4', tab !== 'incoming' && 'hidden')}>
+        <TabsContent value="incoming" className="mt-4">
           {renderList('incoming')}
         </TabsContent>
-        <TabsContent value="sent" className={cn('mt-4', tab !== 'sent' && 'hidden')}>
+        <TabsContent value="sent" className="mt-4">
           {renderList('sent')}
         </TabsContent>
       </Tabs>

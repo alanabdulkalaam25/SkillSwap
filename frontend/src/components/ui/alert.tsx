@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
-interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'destructive' | 'success' | 'warning';
 }
 
@@ -34,17 +34,17 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         ref={ref}
         role="alert"
         className={cn(
-          'relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px]',
+          'relative w-full rounded-lg border p-4',
           variants[variant],
           className
         )}
         {...props}
       >
-        <div className="flex">
-          <div className={cn('shrink-0', iconColors[variant])}>
+        <div className="flex items-start gap-3">
+          <div className={cn('mt-0.5 shrink-0', iconColors[variant])}>
             {icons[variant]}
           </div>
-          <div className="flex-1 min-w-0">{props.children}</div>
+          <div className="min-w-0 flex-1">{props.children}</div>
         </div>
       </div>
     );

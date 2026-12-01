@@ -372,7 +372,7 @@ export const ProfilePage: React.FC = () => {
       )}
 
       {/* Header */}
-      <header className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
+      <header className="page-header flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-body font-semibold text-secondary-foreground">
             {profile.name.charAt(0).toUpperCase()}
@@ -380,16 +380,16 @@ export const ProfilePage: React.FC = () => {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-display-sm font-semibold text-foreground">{profile.name}</h1>
-              <Badge variant="outline" className="gap-1.5 py-1 font-normal text-muted-foreground">
+              <Badge variant="outline" className="gap-1.5 font-normal text-muted-foreground">
                 <ShieldCheck className="h-3.5 w-3.5 text-foreground" />
                 Verified
               </Badge>
             </div>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-muted-foreground">
               <span>{profile.department}</span>
-              <span className="text-border">·</span>
+              <span className="text-muted-foreground/50">·</span>
               <span>Semester {profile.semester}</span>
-              <span className="text-border">·</span>
+              <span className="text-muted-foreground/50">·</span>
               <span className="font-mono text-caption">{profile.rollNumber}</span>
             </p>
           </div>
@@ -413,7 +413,7 @@ export const ProfilePage: React.FC = () => {
         {/* ---------- Left rail ---------- */}
         <div className="space-y-4 xl:sticky xl:top-6">
           <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-border pb-4">
+            <CardHeader className="flex-row items-center justify-between space-y-0 border-b border-border pb-4 sm:pb-4">
               <CardTitle>Student details</CardTitle>
               {!isEditingDetails && (
                 <Button variant="ghost" size="sm" onClick={() => setIsEditingDetails(true)} className="gap-1.5 px-2">
@@ -423,7 +423,7 @@ export const ProfilePage: React.FC = () => {
               )}
             </CardHeader>
 
-            <CardContent className="pt-4">
+            <CardContent className="pt-4 sm:pt-4">
               {!isEditingDetails ? (
                 <div className="space-y-4">
                   <div>
@@ -441,22 +441,22 @@ export const ProfilePage: React.FC = () => {
 
                   <dl className="space-y-3 text-caption">
                     <div className="flex items-start justify-between gap-3">
-                      <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      <dt className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
                         <GraduationCap className="h-3.5 w-3.5" /> Department
                       </dt>
-                      <dd className="max-w-[65%] break-words text-right font-medium text-foreground">{profile.department}</dd>
+                      <dd className="min-w-0 max-w-[65%] break-words text-right font-medium text-foreground">{profile.department}</dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                         <Layers className="h-3.5 w-3.5" /> Semester
                       </dt>
-                      <dd className="font-medium text-foreground">{profile.semester}</dd>
+                      <dd className="max-w-[65%] break-words text-right font-medium text-foreground">{profile.semester}</dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
                         <Hash className="h-3.5 w-3.5" /> Roll number
                       </dt>
-                      <dd className="font-mono text-caption-sm font-medium text-foreground">{profile.rollNumber}</dd>
+                      <dd className="max-w-[65%] break-words text-right font-mono text-caption-sm font-medium text-foreground">{profile.rollNumber}</dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -532,7 +532,7 @@ export const ProfilePage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardContent className="p-4">
+            <CardContent className="p-4 sm:p-4">
               <p className="text-caption font-medium text-foreground">Portfolio</p>
               <div className="mt-3 grid grid-cols-2 divide-x divide-border rounded-lg border border-border">
                 <div className="p-3 text-center">
@@ -552,7 +552,7 @@ export const ProfilePage: React.FC = () => {
         <div className="min-w-0 space-y-4">
           {/* Offered */}
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 border-b border-border pb-4">
+            <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 border-b border-border pb-4 sm:pb-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <BookOpen className="h-4 w-4 text-muted-foreground" />
@@ -573,9 +573,10 @@ export const ProfilePage: React.FC = () => {
               </div>
             </CardHeader>
 
-            <CardContent className="pt-4">
+            <CardContent className="pt-4 sm:pt-4">
+              <div className="h-64">
               {offeredCount === 0 ? (
-                <div className="flex flex-col items-center rounded-lg border border-dashed border-border px-6 py-10 text-center">
+                <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-border px-6 text-center">
                   <BookOpen className="h-5 w-5 text-muted-foreground" />
                   <h3 className="mt-3 text-caption font-medium text-foreground">No skills listed yet</h3>
                   <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
@@ -587,11 +588,12 @@ export const ProfilePage: React.FC = () => {
                   </Button>
                 </div>
               ) : (
-                <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0">
+                <div className="h-full overflow-y-auto overscroll-contain pr-1">
+                  <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0">
                   {profile.offeredSkills.map((item) => {
                     const config = PROFICIENCY_CONFIG[item.proficiency];
                     return (
-                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3.5">
+                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3">
                         <div className="min-w-0">
                           <p className="break-words text-caption font-medium text-foreground">{item.skill.name}</p>
                           <p className="mt-0.5 text-caption-sm text-muted-foreground">{item.skill.category}</p>
@@ -614,14 +616,16 @@ export const ProfilePage: React.FC = () => {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )}
+              </div>
             </CardContent>
           </Card>
 
           {/* Wanted */}
           <Card>
-            <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 border-b border-border pb-4">
+            <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 border-b border-border pb-4 sm:pb-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-muted-foreground" />
@@ -642,9 +646,10 @@ export const ProfilePage: React.FC = () => {
               </div>
             </CardHeader>
 
-            <CardContent className="pt-4">
+            <CardContent className="pt-4 sm:pt-4">
+              <div className="h-64">
               {wantedCount === 0 ? (
-                <div className="flex flex-col items-center rounded-lg border border-dashed border-border px-6 py-10 text-center">
+                <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-border px-6 text-center">
                   <Sparkles className="h-5 w-5 text-muted-foreground" />
                   <h3 className="mt-3 text-caption font-medium text-foreground">No learning goals yet</h3>
                   <p className="mt-1 max-w-sm text-caption leading-relaxed text-muted-foreground">
@@ -656,11 +661,12 @@ export const ProfilePage: React.FC = () => {
                   </Button>
                 </div>
               ) : (
-                <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-2 sm:divide-y-0">
+                <div className="h-full overflow-y-auto overscroll-contain pr-1">
+                  <div className="divide-y divide-border sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0">
                   {profile.wantedSkills.map((item) => {
                     const config = PRIORITY_CONFIG[item.priority];
                     return (
-                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3.5">
+                      <div key={item.id} className="group flex items-start justify-between gap-2 py-3 sm:rounded-lg sm:border sm:border-border sm:bg-background sm:p-3">
                         <div className="min-w-0">
                           <p className="break-words text-caption font-medium text-foreground">{item.skill.name}</p>
                           <p className="mt-0.5 text-caption-sm text-muted-foreground">{item.skill.category}</p>
@@ -683,8 +689,10 @@ export const ProfilePage: React.FC = () => {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -711,10 +719,10 @@ export const ProfilePage: React.FC = () => {
               <Label htmlFor="offered-skill">Skill</Label>
 
               {selectedOfferedSkill ? (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
+                  <div className="flex h-10 items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3">
                   <div className="min-w-0">
-                    <p className="truncate text-caption font-medium text-foreground">{selectedOfferedSkill.name}</p>
-                    <p className="truncate text-caption-sm text-muted-foreground">{selectedOfferedSkill.category}</p>
+                      <p className="truncate text-caption font-medium text-foreground">{selectedOfferedSkill.name}</p>
+                      <p className="truncate text-caption-sm text-muted-foreground">{selectedOfferedSkill.category}</p>
                   </div>
                   <button
                     type="button"
@@ -757,13 +765,13 @@ export const ProfilePage: React.FC = () => {
                       ))}
                     </div>
                   )}
-                  {offeredSearch && offeredFiltered.length === 0 && (
-                    <p className="mt-1.5 text-caption-sm text-muted-foreground">
-                      No catalog match — this will be added as a custom skill.
-                    </p>
-                  )}
                 </div>
               )}
+              <p className="min-h-5 text-caption-sm text-muted-foreground" aria-live="polite">
+                {!selectedOfferedSkill && offeredSearch && offeredFiltered.length === 0
+                  ? 'No catalog match — this will be added as a custom skill.'
+                  : ' '}
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -826,7 +834,7 @@ export const ProfilePage: React.FC = () => {
               <Label htmlFor="wanted-skill">Skill</Label>
 
               {selectedWantedSkill ? (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
+                  <div className="flex h-10 items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3">
                   <div className="min-w-0">
                     <p className="truncate text-caption font-medium text-foreground">{selectedWantedSkill.name}</p>
                     <p className="truncate text-caption-sm text-muted-foreground">{selectedWantedSkill.category}</p>
@@ -872,13 +880,13 @@ export const ProfilePage: React.FC = () => {
                       ))}
                     </div>
                   )}
-                  {wantedSearch && wantedFiltered.length === 0 && (
-                    <p className="mt-1.5 text-caption-sm text-muted-foreground">
-                      No catalog match — this will be added as a custom skill.
-                    </p>
-                  )}
                 </div>
               )}
+              <p className="min-h-5 text-caption-sm text-muted-foreground" aria-live="polite">
+                {!selectedWantedSkill && wantedSearch && wantedFiltered.length === 0
+                  ? 'No catalog match — this will be added as a custom skill.'
+                  : ' '}
+              </p>
             </div>
 
             <div className="space-y-2">

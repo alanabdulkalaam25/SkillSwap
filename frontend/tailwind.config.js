@@ -119,7 +119,6 @@ export default {
         'fade-in': 'fadeIn 180ms ease-out',
         'fade-out': 'fadeOut 140ms ease-in',
         'slide-up': 'slideUp 320ms cubic-bezier(0.16, 1, 0.3, 1)',
-        'scale-in': 'scaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1)',
         shimmer: 'shimmer 1.6s infinite',
       },
       keyframes: {
@@ -134,10 +133,6 @@ export default {
         slideUp: {
           '0%': { opacity: '0', transform: 'translateY(12px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.98)' },
-          '100%': { opacity: '1', transform: 'scale(1)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-200% 0' },

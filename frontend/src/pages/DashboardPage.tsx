@@ -162,9 +162,9 @@ export const DashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="page-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Overview</p>
           <h1 className="mt-2 text-display-sm font-semibold text-foreground">Good to see you, {firstName}.</h1>
@@ -172,7 +172,7 @@ export const DashboardPage: React.FC = () => {
             A small exchange today is worth more than a big plan next month.
           </p>
         </div>
-        <Badge variant="outline" className="w-fit shrink-0 gap-1.5 whitespace-nowrap py-1.5 font-normal text-muted-foreground">
+        <Badge variant="outline" className="w-fit shrink-0 gap-1.5 whitespace-nowrap font-normal text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 text-foreground" />
           Verified campus account
         </Badge>
@@ -180,11 +180,11 @@ export const DashboardPage: React.FC = () => {
 
       {/* Stats — flat rows on phones, cards from tablet up. */}
       <section
-        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent xl:grid-cols-4"
+        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent xl:grid-cols-4"
         aria-label="Your activity at a glance"
       >
         {tiles.map(({ label, value, icon: Icon, hint }) => (
-          <div key={label} className="px-4 py-3.5 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card">
+          <div key={label} className="px-4 py-4 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card">
             <div className="flex items-baseline justify-between gap-3 sm:block">
               <p className="text-caption font-medium text-muted-foreground sm:flex sm:items-start sm:justify-between sm:gap-2">
                 <span>{label}</span>
@@ -194,7 +194,7 @@ export const DashboardPage: React.FC = () => {
                 {loading ? <span className="text-muted-foreground">—</span> : value}
               </p>
             </div>
-            <p className="mt-0.5 text-caption-sm leading-snug text-muted-foreground">{hint}</p>
+            <p className="mt-1 text-caption-sm leading-snug text-muted-foreground">{hint}</p>
           </div>
         ))}
       </section>
@@ -203,21 +203,19 @@ export const DashboardPage: React.FC = () => {
         <div className="space-y-6">
           {/* Quick actions */}
           <section>
-            <div className="mb-3 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="section-title">Where to go next</h2>
-                <p className="section-description">Three quiet ways to make progress.</p>
-              </div>
+            <div className="mb-3">
+              <h2 className="section-title">Where to go next</h2>
+              <p className="section-description">Three quiet ways to make progress.</p>
             </div>
 
-            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-3 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent">
               {actions.map(({ to, icon: Icon, title, copy }) => (
                 <Link
                   key={to}
                   to={to}
                   className="group block outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <div className="flex h-full items-center gap-3 px-4 py-3.5 transition-colors group-hover:bg-muted/50 sm:block sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card sm:group-hover:border-foreground/25 sm:group-hover:bg-card">
+                  <div className="flex h-full items-center gap-3 px-4 py-4 transition-colors group-hover:bg-muted/50 sm:block sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5 sm:shadow-card sm:group-hover:border-foreground/25 sm:group-hover:bg-card">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
                       <Icon className="h-4 w-4" />
                     </span>
@@ -239,13 +237,13 @@ export const DashboardPage: React.FC = () => {
           {/* Recent activity */}
           <section>
             <Card>
-              <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border pb-4">
+              <CardHeader className="flex-row items-center justify-between gap-3 border-b border-border pb-4 sm:pb-4">
                 <CardTitle>Recent exchange activity</CardTitle>
                 <Link to="/exchanges" className="inline-flex shrink-0 items-center gap-1 text-caption font-medium text-muted-foreground transition-colors hover:text-foreground">
                   View all <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </CardHeader>
-              <CardContent className="p-0">
+              <CardContent className="p-0 sm:p-0">
                 {loading ? (
                   <div className="divide-y divide-border">
                     {Array.from({ length: 3 }).map((_, index) => (
@@ -293,13 +291,21 @@ export const DashboardPage: React.FC = () => {
                                 </span>
                               </p>
                               <p className="mt-0.5 text-caption-sm text-muted-foreground">
-                                {request.offeredSkill
-                                  ? <>{request.offeredSkill.skill.name} <span className="px-1">↔</span></>
-                                  : <><span className="px-1">Lesson:</span></>}
-                                {request.wantedSkill.skill.name}
+                                {request.offeredSkill ? (
+                                  <>
+                                    {request.offeredSkill.skill.name}
+                                    <span className="px-1 text-muted-foreground">↔</span>
+                                    {request.wantedSkill.skill.name}
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="text-muted-foreground">Lesson:</span>{' '}
+                                    {request.wantedSkill.skill.name}
+                                  </>
+                                )}
                               </p>
                             </div>
-                            <Badge variant={statusVariant[request.status]} className="shrink-0">
+                            <Badge variant={statusVariant[request.status]} className="shrink-0 font-normal">
                               {statusLabel[request.status]}
                             </Badge>
                           </Link>
@@ -314,9 +320,9 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Right column */}
-        <aside className="space-y-4">
+        <aside className="space-y-6">
           <Card>
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-3 sm:pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle>Your profile</CardTitle>
                 <UserRound className="h-4 w-4 text-muted-foreground" />
@@ -333,22 +339,22 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <dl className="space-y-2.5 border-t border-border pt-4 text-caption">
+              <dl className="space-y-3 border-t border-border pt-4 text-caption">
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-muted-foreground">Department</dt>
-                  <dd className="max-w-[62%] text-right font-medium text-foreground">{user.department}</dd>
+                  <dt className="shrink-0 text-muted-foreground">Department</dt>
+                  <dd className="min-w-0 break-words text-right font-medium text-foreground">{user.department}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Semester</dt>
-                  <dd className="font-medium text-foreground">{user.semester}</dd>
+                  <dt className="shrink-0 text-muted-foreground">Semester</dt>
+                  <dd className="text-right font-medium text-foreground">{user.semester}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Roll number</dt>
-                  <dd className="font-mono text-caption-sm font-medium text-foreground">{user.rollNumber}</dd>
+                  <dt className="shrink-0 text-muted-foreground">Roll number</dt>
+                  <dd className="text-right font-mono text-caption-sm font-medium text-foreground">{user.rollNumber}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted-foreground">Role</dt>
-                  <dd>
+                  <dt className="shrink-0 text-muted-foreground">Role</dt>
+                  <dd className="text-right">
                     <Badge variant="secondary" className="font-normal">
                       {user.role === 'ADMIN' ? 'Administrator' : 'Student'}
                     </Badge>
@@ -363,7 +369,7 @@ export const DashboardPage: React.FC = () => {
           </Card>
 
           <Card>
-            <CardContent className="p-5">
+            <CardContent className="pt-5 sm:pt-6">
               <div className="flex items-center justify-between text-caption">
                 <span className="font-medium text-foreground">Profile readiness</span>
                 <span className={cn('font-mono text-caption-sm', completion === 100 ? 'text-success' : 'text-muted-foreground')}>
@@ -386,7 +392,7 @@ export const DashboardPage: React.FC = () => {
 
           {user.role === 'ADMIN' && (
             <Card>
-              <CardContent className="flex items-start gap-3 p-5">
+              <CardContent className="flex items-start gap-3 pt-5 sm:pt-6">
                 <Shield className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
                   <p className="text-caption font-medium text-foreground">College administration</p>

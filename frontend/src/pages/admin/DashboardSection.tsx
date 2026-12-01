@@ -16,7 +16,8 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Skeleton } from '../../components/ui/skeleton';
-import { Alert } from '../../components/ui/alert';
+import { FeedbackToast } from '../../components/ui/feedback-toast';
+import { cn } from '../../lib/utils';
 import type { AdminExchange, AdminProfile, ExchangeStatus } from '../../types';
 import type { AdminTab } from '../../components/admin/AdminShell';
 
@@ -110,13 +111,13 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
 
   return (
     <div className="space-y-5">
-      {error && <Alert variant="destructive">{error}</Alert>}
+      <FeedbackToast message={error} variant="destructive" />
 
       {/* Identity strip: the admin's own record, collected during onboarding. */}
       <Card>
-        <CardContent className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <CardContent className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-foreground text-body font-semibold text-background">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-body font-semibold text-secondary-foreground">
               {initialsOf(profile.name)}
             </span>
             <div className="min-w-0">
@@ -127,24 +128,26 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
                 {profile.designation && profile.department ? ' · ' : ''}
                 {profile.department}
               </p>
-              {profile.bio && <p className="mt-2 max-w-xl text-caption-sm text-muted-foreground">{profile.bio}</p>}
+              {profile.bio && (
+                <p className="mt-2 line-clamp-2 max-w-xl break-words text-caption-sm text-muted-foreground">{profile.bio}</p>
+              )}
             </div>
           </div>
 
-          <div className="grid gap-2 border-t border-border pt-4 text-caption-sm text-muted-foreground sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <span className="inline-flex items-center gap-2">
+          <div className="grid gap-2 border-t border-border pt-4 text-caption-sm text-muted-foreground sm:grid-cols-2 lg:min-w-[20rem] lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <span className="inline-flex min-w-0 items-center gap-2">
               <Mail className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{profile.email}</span>
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex min-w-0 items-center gap-2">
               <Phone className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{profile.phone || 'No contact number'}</span>
             </span>
-            <span className="inline-flex items-center gap-2 sm:col-span-2">
+            <span className="inline-flex min-w-0 items-center gap-2 sm:col-span-2">
               <MapPin className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{profile.officeLocation || 'No office location'}</span>
             </span>
-            <span className="inline-flex items-center gap-2 sm:col-span-2">
+            <span className="inline-flex min-w-0 items-center gap-2 sm:col-span-2">
               <Building2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">Staff ID {profile.rollNumber}</span>
             </span>
@@ -154,21 +157,25 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
 
       {/* Campus metrics */}
       <section
-        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent xl:grid-cols-5"
+        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid sm:grid-cols-6 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent xl:grid-cols-5"
         aria-label="Campus statistics"
       >
-        {cards.map(({ label, value, icon: Icon, tab }) => (
+        {cards.map(({ label, value, icon: Icon, tab }, index) => (
           <button
             key={label}
             type="button"
             onClick={() => onNavigate(tab)}
-            className="group flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 sm:block sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-card sm:hover:border-foreground/25 sm:hover:bg-card"
+            className={cn(
+              'group flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 sm:block sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-card sm:hover:border-foreground/25 sm:hover:bg-card',
+              index < 3 ? 'sm:col-span-2' : 'sm:col-span-3',
+              'xl:col-span-1'
+            )}
           >
             <div className="flex min-w-0 items-center gap-2 sm:items-start sm:justify-between">
               <p className="text-caption-sm font-medium text-muted-foreground">{label}</p>
               <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground sm:block" />
             </div>
-            <p className="text-lg font-semibold tracking-tight text-foreground sm:mt-2.5 sm:text-2xl">
+            <p className="text-xl font-semibold tracking-tight text-foreground sm:mt-2.5 sm:text-2xl">
               {loading ? '—' : value}
             </p>
           </button>
@@ -178,7 +185,7 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {/* Newest students */}
         <Card>
-          <CardHeader className="flex-row items-start justify-between gap-3 pb-3">
+          <CardHeader className="flex-row items-start justify-between gap-3 pb-3 sm:pb-3">
             <div>
               <CardTitle>Newest students</CardTitle>
               <CardDescription className="mt-1">The most recent accounts created on the platform.</CardDescription>
@@ -196,11 +203,16 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
                 ))}
               </div>
             ) : students.length === 0 ? (
-              <p className="py-8 text-center text-body-sm text-muted-foreground">No student accounts yet.</p>
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+                  <Users className="h-4 w-4" />
+                </span>
+                <p className="text-body-sm text-muted-foreground">No student accounts yet.</p>
+              </div>
             ) : (
               <ul className="divide-y divide-border">
                 {students.map((student) => (
-                  <li key={student.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <li key={student.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-caption-sm font-semibold text-secondary-foreground">
                       {initialsOf(student.name)}
                     </span>
@@ -225,7 +237,7 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
 
         {/* Latest exchanges */}
         <Card>
-          <CardHeader className="flex-row items-start justify-between gap-3 pb-3">
+          <CardHeader className="flex-row items-start justify-between gap-3 pb-3 sm:pb-3">
             <div>
               <CardTitle>Latest exchanges</CardTitle>
               <CardDescription className="mt-1">Requests students created directly.</CardDescription>
@@ -243,14 +255,16 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
                 ))}
               </div>
             ) : exchanges.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <ArrowLeftRight className="h-5 w-5 text-muted-foreground" />
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+                  <ArrowLeftRight className="h-4 w-4" />
+                </span>
                 <p className="text-body-sm text-muted-foreground">No exchange requests have been sent yet.</p>
               </div>
             ) : (
               <ul className="divide-y divide-border">
                 {exchanges.map((exchange) => (
-                  <li key={exchange.id} className="py-2.5 first:pt-0 last:pb-0">
+                  <li key={exchange.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className="min-w-0 truncate text-caption font-medium text-foreground">
                         {exchange.sender.name}
@@ -275,21 +289,21 @@ export const DashboardSection: React.FC<DashboardSectionProps> = ({ token, profi
 
       {/* Quick actions */}
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-3 sm:pb-3">
           <CardTitle>Quick actions</CardTitle>
           <CardDescription className="mt-1">Jump straight to the task you need.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2 pt-0 sm:grid-cols-3">
-          <Button variant="outline" className="justify-start gap-2" onClick={() => onNavigate('students')}>
-            <UserPlus className="h-4 w-4" />
+        <CardContent className="grid gap-2 pt-0 md:grid-cols-3">
+          <Button variant="outline" className="h-auto min-h-10 justify-start gap-2 whitespace-normal py-2.5 text-left" onClick={() => onNavigate('students')}>
+            <UserPlus className="h-4 w-4 shrink-0" />
             Review student access
           </Button>
-          <Button variant="outline" className="justify-start gap-2" onClick={() => onNavigate('skills')}>
-            <BookOpen className="h-4 w-4" />
+          <Button variant="outline" className="h-auto min-h-10 justify-start gap-2 whitespace-normal py-2.5 text-left" onClick={() => onNavigate('skills')}>
+            <BookOpen className="h-4 w-4 shrink-0" />
             Manage skill catalog
           </Button>
-          <Button variant="outline" className="justify-start gap-2" onClick={() => onNavigate('exchanges')}>
-            <ArrowLeftRight className="h-4 w-4" />
+          <Button variant="outline" className="h-auto min-h-10 justify-start gap-2 whitespace-normal py-2.5 text-left" onClick={() => onNavigate('exchanges')}>
+            <ArrowLeftRight className="h-4 w-4 shrink-0" />
             Inspect exchanges
           </Button>
         </CardContent>

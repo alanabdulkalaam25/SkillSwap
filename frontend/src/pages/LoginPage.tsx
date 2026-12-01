@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Check, LockKeyhole, Mail } from 'lucide-react';
+import { ArrowRight, Check, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/layout/AuthShell';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Alert, AlertDescription } from '../components/ui/alert';
+import { FeedbackToast } from '../components/ui/feedback-toast';
 
 const asidePoints = [
   'Find peers whose skills complement yours.',
@@ -57,7 +57,7 @@ export const LoginPage: React.FC = () => {
             Your matches, requests, and profile are waiting. Nothing has moved while you were away.
           </p>
 
-          <ul className="mt-8 space-y-3.5 border-t border-border pt-7">
+          <ul className="mt-8 space-y-3 border-t border-border pt-6">
             {asidePoints.map((point) => (
               <li key={point} className="flex items-start gap-3 text-body-sm text-muted-foreground">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background">
@@ -71,17 +71,11 @@ export const LoginPage: React.FC = () => {
       }
     >
       <div className="animate-in">
+        <FeedbackToast message={error} variant="destructive" />
         <h1 className="text-display-sm font-semibold text-foreground">Log in</h1>
         <p className="mt-2 text-body-sm leading-relaxed text-muted-foreground">
           Use the college email associated with your SkillSwap account.
         </p>
-
-        {error && (
-          <Alert variant="destructive" className="mt-6">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
           <div className="space-y-2">

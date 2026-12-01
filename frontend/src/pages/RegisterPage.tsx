@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Check, Hash, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, Check, Hash, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/layout/AuthShell';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Alert, AlertDescription } from '../components/ui/alert';
+import { FeedbackToast } from '../components/ui/feedback-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 
 const departments = [
@@ -93,7 +93,7 @@ export const RegisterPage: React.FC = () => {
             A profile takes two minutes. The connections last a semester — sometimes a lot longer.
           </p>
 
-          <ul className="mt-8 space-y-3.5 border-t border-border pt-7">
+          <ul className="mt-8 space-y-3 border-t border-border pt-6">
             {asidePoints.map((point) => (
               <li key={point} className="flex items-start gap-3 text-body-sm text-muted-foreground">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background">
@@ -107,23 +107,15 @@ export const RegisterPage: React.FC = () => {
       }
     >
       <div className="animate-in">
+        <FeedbackToast message={error} variant="destructive" />
         <h1 className="text-display-sm font-semibold text-foreground">Create your account</h1>
         <p className="mt-2 text-body-sm leading-relaxed text-muted-foreground">
           Tell us enough to verify you are a student. You can add your skills right after.
         </p>
 
-        {error && (
-          <Alert variant="destructive" className="mt-6">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-7 space-y-6">
-          <fieldset className="space-y-4">
-            <legend className="mb-1 text-caption-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              Student details
-            </legend>
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+          <div className="space-y-4">
+            <p className="eyebrow">Student details</p>
 
             <div className="space-y-2">
               <Label htmlFor="name">Full name</Label>
@@ -174,7 +166,7 @@ export const RegisterPage: React.FC = () => {
                     required
                     minLength={3}
                     placeholder="e.g. 24CS018"
-                    className="pl-9 font-mono text-[0.9em]"
+                    className="pl-9 font-mono text-sm"
                     value={formData.rollNumber}
                     onChange={handleChange}
                     disabled={isSubmitting}
@@ -224,12 +216,10 @@ export const RegisterPage: React.FC = () => {
                 </Select>
               </div>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset className="space-y-4 border-t border-border pt-5">
-            <legend className="mb-1 text-caption-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              Account security
-            </legend>
+          <div className="space-y-4 border-t border-border pt-5">
+            <p className="eyebrow">Account security</p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -254,20 +244,24 @@ export const RegisterPage: React.FC = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirm password</Label>
-                <Input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  placeholder="Enter it again"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                />
+                <div className="relative">
+                  <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    placeholder="Enter it again"
+                    className="pl-9"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                  />
+                </div>
               </div>
             </div>
-          </fieldset>
+          </div>
 
           <div className="space-y-4">
             <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>

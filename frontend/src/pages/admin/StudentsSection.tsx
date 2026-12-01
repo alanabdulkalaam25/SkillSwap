@@ -4,11 +4,12 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Badge } from '../../components/ui/badge';
-import { Alert } from '../../components/ui/alert';
+import { FeedbackToast } from '../../components/ui/feedback-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../components/ui/table';
 import { Pagination } from '../../components/ui/pagination';
 import { Skeleton } from '../../components/ui/skeleton';
+import { adminInitials } from '../../components/admin/AdminShell';
 
 type Student = {
   id: string;
@@ -34,6 +35,7 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyId, setBusyId] = useState('');
@@ -52,6 +54,7 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
       setStudents(data.students);
       setTotal(data.total);
       setTotalPages(data.totalPages);
+      setHasLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load the student roster');
     } finally {
@@ -91,16 +94,15 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
   };
 
   return (
-    <div className="space-y-4">
-      {error && <Alert variant="destructive">{error}</Alert>}
-      {notice && <Alert variant="success">{notice}</Alert>}
+    <div className="space-y-5">
+      <FeedbackToast message={error || notice} variant={error ? 'destructive' : 'success'} />
 
       <Card className="overflow-hidden">
-        <CardHeader className="gap-4 border-b border-border pb-4 lg:flex-row lg:items-end lg:justify-between">
+        <CardHeader className="gap-4 border-b border-border pb-4 sm:pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <CardTitle>Student roster</CardTitle>
             <CardDescription className="mt-1">
-              {loading ? 'Loading accounts…' : `${total} account${total === 1 ? '' : 's'} · search and manage access`}
+              {loading && !hasLoaded ? 'Loading accounts…' : `${total} account${total === 1 ? '' : 's'} · search and manage access`}
             </CardDescription>
           </div>
           <div className="grid gap-2 sm:grid-cols-[minmax(13rem,1fr)_9rem_auto]">
@@ -131,7 +133,7 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
           </div>
         </CardHeader>
 
-        {loading ? (
+        {loading && !hasLoaded ? (
           <div className="space-y-2 p-5">
             {Array.from({ length: 6 }, (_, i) => (
               <Skeleton key={i} className="h-12 rounded-md" />
@@ -145,8 +147,8 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Student</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Skills</TableHead>
+                    <TableHead className="hidden xl:table-cell">Department</TableHead>
+                    <TableHead className="hidden xl:table-cell">Skills</TableHead>
                     <TableHead>Exchanges</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Action</TableHead>
@@ -158,7 +160,7 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-caption-sm font-semibold text-secondary-foreground">
-                            {student.name.charAt(0).toUpperCase()}
+                            {adminInitials(student.name)}
                           </span>
                           <div className="min-w-0 max-w-[16rem]">
                             <p className="truncate text-caption font-medium text-foreground">{student.name}</p>
@@ -168,11 +170,11 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden xl:table-cell">
                         <p className="text-caption text-muted-foreground">{student.department}</p>
                         <p className="text-caption-sm text-muted-foreground">Semester {student.semester}</p>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-caption text-muted-foreground">
+                      <TableCell className="hidden whitespace-nowrap text-caption text-muted-foreground xl:table-cell">
                         {student._count.offeredSkills} offered · {student._count.wantedSkills} wanted
                       </TableCell>
                       <TableCell className="text-caption text-muted-foreground">
@@ -215,14 +217,14 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
             {/* Mobile cards */}
             <div className="divide-y divide-border lg:hidden">
               {students.length === 0 ? (
-                <p className="px-5 py-10 text-center text-body-sm text-muted-foreground">No students match this search.</p>
+                <p className="px-5 py-12 text-center text-body-sm text-muted-foreground">No students match this search.</p>
               ) : (
                 students.map((student) => (
-                  <div key={student.id} className="space-y-3 p-4">
+                  <div key={student.id} className="space-y-3 p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-caption font-semibold text-secondary-foreground">
-                          {student.name.charAt(0).toUpperCase()}
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-caption-sm font-semibold text-secondary-foreground">
+                          {adminInitials(student.name)}
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-caption font-medium text-foreground">{student.name}</p>
@@ -265,14 +267,14 @@ export const StudentsSection: React.FC<StudentsSectionProps> = ({ token }) => {
         )}
 
         {!loading && totalPages > 1 && (
-          <div className="border-t border-border p-3">
+          <div className="border-t border-border px-5 py-3 sm:px-6">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </Card>
 
       <Card>
-        <CardContent className="flex items-start gap-3 p-4 text-caption-sm text-muted-foreground">
+        <CardContent className="flex items-start gap-3 p-5 text-caption-sm text-muted-foreground sm:p-6">
           <Users className="mt-0.5 h-4 w-4 shrink-0" />
           Suspending an account blocks sign-in immediately and invalidates the student's existing session on their next request.
         </CardContent>

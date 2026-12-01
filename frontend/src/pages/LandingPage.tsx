@@ -65,8 +65,8 @@ const SamplePerson: React.FC<{
     </span>
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="truncate text-sm font-medium text-foreground">{name}</p>
-        <span className="text-caption-sm text-muted-foreground">Can teach</span>
+        <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{name}</p>
+        <span className="shrink-0 text-caption-sm text-muted-foreground">Can teach</span>
       </div>
       <p className="mt-0.5 truncate text-caption text-muted-foreground">{course}</p>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -93,12 +93,12 @@ export const LandingPage: React.FC = () => {
           <div className="canvas-wash pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="app-container relative py-16 sm:py-24 lg:py-28">
             <div className="mx-auto max-w-3xl text-center">
-              <Badge variant="outline" className="mx-auto gap-1.5 bg-background px-3 py-1 text-caption-sm font-normal text-muted-foreground">
+              <Badge variant="outline" className="gap-1.5 bg-background text-caption-sm font-normal text-muted-foreground">
                 <GraduationCap className="h-3.5 w-3.5" />
                 A skill exchange for your college
               </Badge>
 
-              <h1 className="mx-auto mt-6 max-w-3xl text-balance text-display-lg font-semibold text-foreground">
+              <h1 className="mt-6 text-balance text-display-lg font-semibold text-foreground">
                 Learn from the people
                 <br className="hidden sm:block" /> already around you.
               </h1>
@@ -108,7 +108,7 @@ export const LandingPage: React.FC = () => {
                 gain one back — no money, no strangers.
               </p>
 
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-col items-stretch justify-center gap-2 sm:flex-row sm:items-center">
                 {user ? (
                   <Button asChild size="lg">
                     <Link to="/dashboard">
@@ -171,8 +171,10 @@ export const LandingPage: React.FC = () => {
                   />
 
                   <div className="flex items-center gap-3 bg-muted/40 px-4 py-2.5 text-caption-sm text-muted-foreground sm:px-5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-background">
-                      <ArrowLeftRight className="h-3 w-3" />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-background">
+                        <ArrowLeftRight className="h-3 w-3" />
+                      </span>
                     </span>
                     <span>Both can teach something the other wants to learn</span>
                   </div>
@@ -190,9 +192,9 @@ export const LandingPage: React.FC = () => {
                     <Sparkles className="h-3.5 w-3.5" />
                     A balanced exchange, ranked by relevance
                   </p>
-                  <span className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-caption font-medium text-primary-foreground">
+                  <Button size="xs" tabIndex={-1} aria-hidden="true" className="pointer-events-none">
                     Propose exchange
-                  </span>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -232,7 +234,7 @@ export const LandingPage: React.FC = () => {
               <h2 className="mt-3 text-balance text-display-sm font-semibold text-foreground">
                 Built for campuses, not for the internet.
               </h2>
-              <p className="mt-4 max-w-md text-body-sm leading-relaxed text-muted-foreground">
+              <p className="mt-3 max-w-md text-body-sm leading-relaxed text-muted-foreground">
                 A small, focused network works better than a huge one when the goal is to actually learn something.
               </p>
               <Button asChild variant="outline" className="mt-6">
@@ -243,7 +245,7 @@ export const LandingPage: React.FC = () => {
               </Button>
             </div>
 
-            <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-1">
+            <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border">
               {principles.map(({ icon: Icon, title, copy }) => (
                 <div key={title} className="flex items-start gap-4 bg-card p-5 sm:p-6">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
@@ -270,7 +272,7 @@ export const LandingPage: React.FC = () => {
                 There is probably someone a few rows away who needs exactly the skill you take for granted.
               </p>
             </div>
-            <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row">
               {user ? (
                 <Button asChild size="lg">
                   <Link to="/dashboard">
@@ -303,11 +305,17 @@ export const LandingPage: React.FC = () => {
             <Logo />
             <p className="text-caption-sm text-muted-foreground">A quieter way to learn from your campus.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-caption text-muted-foreground">
-            <a href="#how-it-works" className="transition-colors hover:text-foreground">How it works</a>
-            <Link to="/login" className="transition-colors hover:text-foreground">Log in</Link>
-            <Link to="/register" className="transition-colors hover:text-foreground">Create account</Link>
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 text-caption text-muted-foreground sm:gap-x-2">
+            <a href="#how-it-works" className="nav-item">How it works</a>
+            {user ? (
+              <Link to="/dashboard" className="nav-item">Open workspace</Link>
+            ) : (
+              <>
+                <Link to="/login" className="nav-item">Log in</Link>
+                <Link to="/register" className="nav-item">Create account</Link>
+              </>
+            )}
+            <span className="inline-flex items-center gap-1.5 px-2">
               <Users className="h-3.5 w-3.5" />
               Students only
             </span>

@@ -179,7 +179,7 @@
   }
 
   .page-header {
-    @apply border-b border-border pb-5;
+    @apply border-b border-border pb-6;
   }
 
   .page-title {
@@ -308,10 +308,6 @@
 
   .animate-slide-up {
     animation: slideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   /* Radix overlays: a soft fade, no zoom or slide noise. */
